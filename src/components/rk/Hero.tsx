@@ -70,8 +70,13 @@ export function Hero({ onBookClick }: { onBookClick: () => void }) {
   }, [paused, allImages.length]);
 
   const currentSlideData = slides[currentSlide] || {};
-  const currentHeadline1 = currentSlideData.headline_line1 || headlineLine1;
-  const currentHeadline2 = currentSlideData.headline_line2 || headlineLine2;
+  // Owner rule (v2/v3): slides rotate IMAGES only — the keyword H1 stays
+  // stable and always matches the page title. Slide-level headline fields in
+  // the DB slides JSON (which still carry the poetic override until the
+  // owner's DB run) are deliberately IGNORED here; per-slide subheadlines
+  // still rotate and go through realDistanceCopy().
+  const currentHeadline1 = headlineLine1;
+  const currentHeadline2 = headlineLine2;
   // Slide subheadlines can also carry the banned vague-distance wording from
   // the DB — normalize them the same way as the base subheadline.
   const currentSubheadline = realDistanceCopy(currentSlideData.subheadline || subheadline);
