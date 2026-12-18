@@ -22,27 +22,31 @@ export function Hero({ onBookClick }: { onBookClick: () => void }) {
 
   const bgImage = useContentValue("hero.background_image", "/uploads/rk-residency-vrindavan-hero.webp");
   const bgImageAlt = useContentValue("hero.background_alt", "RK Residency Vrindavan hotel near Banke Bihari Mandir — golden-hour temple skyline");
-  const locationBadge = useContentValue("hero.location_badge", "Vrindavan · On the banks of the Yamuna");
+  const locationBadge = useContentValue("hero.location_badge", "Vrindavan · Near Prem Mandir & ISKCON");
   // SEO: the single <h1> on the homepage carries the primary keyword.
   const headlineLine1 = useContentValue("hero.headline_line1", "Hotel Near Banke Bihari Mandir,");
   const headlineLine2 = useContentValue("hero.headline_line2", "Vrindavan");
   // The old tagline is now a subheading (h2) below the keyword h1.
   const tagline = useContentValue("hero.tagline", "Where the spirit of Braj finds its rest");
-  // Owner rule: no vague "minutes from" claims — the default states the REAL
-  // Google-Maps figures from site.config, and realDistanceCopy() rewrites the
-  // same claim if it is stored in the Admin → Content DB row.
+  // Owner rule (Dec 2026): no "heritage-luxury" positioning — the hero sells
+  // a family-friendly, peaceful stay. The default states the REAL
+  // Google-Maps figures from site.config, and realDistanceCopy() rewrites
+  // the same claim if it is stored in the Admin → Content DB row.
   const subheadline = realDistanceCopy(
     useContentValue(
       "hero.subheadline",
-      `A heritage-luxury residency ${D.bankeBihari.km} km from Banke Bihari Mandir & ${D.iskcon.km} km from ISKCON Vrindavan. Calm, dignified comfort for pilgrims, devotee families and cultural travellers.`
+      `A family-friendly, peaceful stay ${D.bankeBihari.km} km from Banke Bihari Mandir & ${D.iskcon.km} km from ISKCON Vrindavan. Calm, dignified comfort for pilgrims, devotee families and cultural travellers.`
     )
   );
   const ctaPrimary = useContentValue("hero.cta_primary", "Check Availability");
   const ctaSecondary = useContentValue("hero.cta_secondary", "Explore Rooms");
-  // Rating claim (e.g. "4.9 · 1,240+ verified stays") is HIDDEN unless the
-  // owner sets a verifiable source: the DB value was cleared and stays empty
-  // until a real Google/TripAdvisor link exists. Never shown unsourced, and
-  // it is never emitted in JSON-LD schema either.
+  // Rating line (e.g. "4.8 · 974 reviews on Google") — shows ONLY real,
+  // verifiable Google Business Profile figures (site.config BUSINESS.rating,
+  // mirrored in the Admin → Content DB row). The old unsourced "4.9 · 1,240+
+  // verified stays" claim was removed; the DB value is now the REAL Google
+  // aggregate read off the listing (Dec 2026). It is never invented, and it
+  // is not emitted in JSON-LD schema from here (that comes from
+  // BUSINESS.rating via hotelJsonLd).
   const ratingText = useContentValue("hero.rating_text", "");
   // "Featured on Google" links to the owner's real Google listing from
   // site.config so the trust claim carries a verifiable source. TripAdvisor is

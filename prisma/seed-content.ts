@@ -5,14 +5,14 @@ const db = new PrismaClient();
 const contentItems = [
   // ===================== HERO =====================
   { key: "hero.background_image", value: "/images/hero-vrindavan.webp", section: "hero", type: "image", label: "Background image" },
-  { key: "hero.location_badge", value: "Vrindavan · On the banks of the Yamuna", section: "hero", type: "text", label: "Location badge" },
+  { key: "hero.location_badge", value: "Vrindavan · Near Prem Mandir & ISKCON", section: "hero", type: "text", label: "Location badge" },
   { key: "hero.headline_line1", value: "Hotel Near Banke Bihari Mandir,", section: "hero", type: "text", label: "Headline line 1 (SEO: forms the page's single h1)" },
   { key: "hero.headline_line2", value: "Vrindavan", section: "hero", type: "text", label: "Headline line 2 (SEO: forms the page's single h1)" },
   { key: "hero.tagline", value: "Where the spirit of Braj finds its rest", section: "hero", type: "text", label: "Tagline (h2 subheading under the h1)" },
-  { key: "hero.subheadline", value: "A heritage-luxury residency steps from Banke Bihari Mandir & ISKCON Vrindavan. Calm, dignified comfort for pilgrims, devotee families and cultural travellers.", section: "hero", type: "textarea", label: "Sub-headline" },
+  { key: "hero.subheadline", value: "A family-friendly, peaceful stay 2.2 km from Banke Bihari Mandir & 1.6 km from ISKCON Vrindavan. Calm, dignified comfort for pilgrims, devotee families and cultural travellers.", section: "hero", type: "textarea", label: "Sub-headline" },
   { key: "hero.cta_primary", value: "Check Availability", section: "hero", type: "text", label: "Primary CTA" },
   { key: "hero.cta_secondary", value: "Explore Rooms", section: "hero", type: "text", label: "Secondary CTA" },
-  { key: "hero.rating_text", value: "4.9 · 1,240+ verified stays", section: "hero", type: "text", label: "Rating text" },
+  { key: "hero.rating_text", value: "4.8 · 974 reviews on Google", section: "hero", type: "text", label: "Rating text (REAL Google figures — keep in sync with site.config BUSINESS.rating)" },
   { key: "hero.featured_on_text", value: "Featured on Google · TripAdvisor", section: "hero", type: "text", label: "Featured-on text" },
 
   // ===================== TRUST BADGES =====================
@@ -37,16 +37,16 @@ const contentItems = [
   { key: "about.stat_card_title", value: "Welcoming devotees", section: "about", type: "text", label: "Stat card title" },
   { key: "about.stat_card_sub", value: "from 42 countries", section: "about", type: "text", label: "Stat card subtitle" },
   { key: "about.body_p1", value: "RK Residency began as a small family guesthouse in 2014, when Shyam Khandelwal returned to his hometown of Vrindavan after two decades in hospitality abroad. The vision was simple: to offer visiting devotees a place that felt less like a hotel and more like a well-kept Braj home — where the morning begins with the sound of temple bells and the day ends with the scent of marigold.", section: "about", type: "textarea", label: "Body paragraph 1" },
-  { key: "about.body_p2", value: "Over the years we have grown to 35 rooms across three wings — the Heritage Wing with hand-carved teak jharokhas, the Garden Wing overlooking our private courtyard, and the Yamuna Suite with a private balcony overlooking the river. Every piece of furniture has been commissioned from local Braj artisans; every meal is cooked in our satvik kitchen; every member of our staff lives within walking distance of the property.", section: "about", type: "textarea", label: "Body paragraph 2" },
+  { key: "about.body_p2", value: "Over the years we have grown to 22 rooms across three wings — the Heritage Wing with hand-carved teak jharokhas, the Garden Wing overlooking our private courtyard, and the Yamuna Suite with a private balcony overlooking the river. Every piece of furniture has been commissioned from local Braj artisans; every meal is cooked in our satvik kitchen; every member of our staff lives within walking distance of the property.", section: "about", type: "textarea", label: "Body paragraph 2" },
   { key: "about.founder_quote", value: "We do not run a hotel. We run a home that happens to welcome guests. The day we forget that is the day we should close our doors.", section: "about", type: "textarea", label: "Founder quote" },
   { key: "about.founder_name", value: "— Shyam Khandelwal, Founder", section: "about", type: "text", label: "Founder attribution" },
   { key: "about.cta_text", value: "Discover the Braj region", section: "about", type: "text", label: "CTA text" },
   { key: "about.stats", value: JSON.stringify([
-    { value: "12", suffix: " yrs", label: "Welcoming guests" },
-    { value: "35", suffix: "", label: "Rooms & suites" },
-    { value: "48,000", suffix: "+", label: "Devotee stays" },
-    { value: "4", suffix: "", label: "Temples within 1 km" },
-  ]), section: "about", type: "json", label: "Stats array (JSON)" },
+    { value: "2", suffix: " yrs", label: "Welcoming guests" },
+    { value: "22", suffix: "", label: "Rooms & suites" },
+    { value: "4.8", suffix: " ★", label: "Google rating" },
+    { value: "974", suffix: "", label: "Google reviews" },
+  ]), section: "about", type: "json", label: "Stats array (JSON) — REAL figures only: years from establishedYear, rooms from live DB inventory, Google rating/reviews from BUSINESS.rating" },
 
   // ===================== ROOMS SECTION HEADER =====================
   { key: "rooms.label", value: "Accommodation", section: "rooms", type: "text", label: "Section label" },
@@ -127,9 +127,9 @@ const contentItems = [
   // ===================== TESTIMONIALS SECTION HEADER =====================
   { key: "testimonials.label", value: "Guests & devotees", section: "testimonials", type: "text", label: "Section label" },
   { key: "testimonials.title", value: "Voices from our Braj family", section: "testimonials", type: "text", label: "Section title" },
-  { key: "testimonials.aggregate_rating", value: "4.9", section: "testimonials", type: "text", label: "Aggregate rating" },
-  { key: "testimonials.google_review_count", value: "840+ reviews", section: "testimonials", type: "text", label: "Google review count" },
-  { key: "testimonials.tripadvisor_review_count", value: "400+ reviews · Travellers' Choice 2025", section: "testimonials", type: "text", label: "TripAdvisor review count" },
+  { key: "testimonials.aggregate_rating", value: "4.8", section: "testimonials", type: "text", label: "Aggregate rating (REAL Google figure — keep in sync with site.config BUSINESS.rating)" },
+  { key: "testimonials.google_review_count", value: "974 reviews", section: "testimonials", type: "text", label: "Google review count (REAL — keep in sync with BUSINESS.rating)" },
+  { key: "testimonials.tripadvisor_review_count", value: "5/5 · 7 reviews", section: "testimonials", type: "text", label: "TripAdvisor review count (REAL — from the hotel's TripAdvisor listing)" },
 
   // ===================== FAQ =====================
   { key: "faq.label", value: "Questions & answers", section: "faq", type: "text", label: "Section label" },
@@ -192,7 +192,7 @@ const contentItems = [
   // ===================== FOOTER =====================
   { key: "footer.brand_name", value: "RK Residency", section: "footer", type: "text", label: "Brand name" },
   { key: "footer.brand_tagline", value: "Vrindavan · Braj", section: "footer", type: "text", label: "Brand tagline" },
-  { key: "footer.description", value: "A heritage-luxury residency on the banks of the Yamuna, welcoming pilgrims and devotee families since 2024. A guest is a visiting deity.", section: "footer", type: "textarea", label: "Footer description" },
+  { key: "footer.description", value: "Established in 2024, RK Residency is a peaceful retreat in the sacred heart of Vrindavan, where faith, comfort, and heartfelt hospitality come together to create unforgettable stays.", section: "footer", type: "textarea", label: "Footer description" },
   { key: "footer.copyright", value: "© {year} RK Residency, Vrindavan. All rights reserved.", section: "footer", type: "text", label: "Copyright text" },
   { key: "footer.newsletter_heading", value: "Stay in the circle", section: "footer", type: "text", label: "Newsletter heading" },
   { key: "footer.newsletter_title", value: "Festival calendars, member offers & Braj stories", section: "footer", type: "text", label: "Newsletter title" },
@@ -259,8 +259,8 @@ const settings = [
   { key: "google_reviews_url", value: "", label: "Google reviews URL — TODO: real listing", category: "social" },
 
   // ===== SEO =====
-  { key: "meta_title", value: "RK Residency — Heritage Luxury Stay in Vrindavan | Hotel near Banke Bihari Temple", label: "Meta title", category: "seo" },
-  { key: "meta_description", value: "RK Residency is a heritage-luxury residency in Vrindavan on the banks of the Yamuna. Spiritual luxury for pilgrims, devotee families and cultural travellers. Steps from Banke Bihari Mandir, ISKCON, Prem Mandir. Direct booking best-price guarantee.", label: "Meta description", category: "seo" },
+  { key: "meta_title", value: "Hotel near Prem Mandir & ISKCON, Vrindavan | RK Residency", label: "Meta title", category: "seo" },
+  { key: "meta_description", value: "Clean, family-friendly rooms near Prem Mandir & ISKCON Vrindavan. Satvik breakfast included. Book direct.", label: "Meta description", category: "seo" },
   { key: "canonical_base_url", value: "https://www.rkresidencyvrindavan.in", label: "Canonical base URL (no trailing slash)", category: "seo" },
   { key: "og_image_url", value: "/images/hero-vrindavan.webp", label: "Default Open Graph image", category: "seo" },
 

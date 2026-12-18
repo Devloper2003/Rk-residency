@@ -83,10 +83,15 @@ export const BUSINESS = {
     addressCountry: "IN",
   },
 
-  /** TODO: Exact geo coordinates of the hotel pin. Hotel JSON-LD omits `geo` until BOTH are filled. */
+  /**
+   * Exact geo coordinates of the hotel pin — copied from the hotel's OWN
+   * Google Business Profile listing (verified Dec 2026 via the share link
+   * BUSINESS.reviews.google → Place ID ChIJY0n_aQBvczkRbrKw5mX1bmA,
+   * plus code HM8M+4J Vrindavan). Hotel JSON-LD now emits `geo`.
+   */
   geo: {
-    latitude: "",
-    longitude: "",
+    latitude: "27.5653",
+    longitude: "77.684057",
   },
 
   /** TODO: Confirm the real check-in / check-out times (currently the site's own claim). */
@@ -123,11 +128,15 @@ export const BUSINESS = {
   /**
    * AggregateRating for Hotel JSON-LD is emitted ONLY when BOTH a real,
    * verifiable rating value and review count are filled in here.
-   * TODO: copy the exact rating + count shown on the Google Business Profile.
+   * REAL values read off the hotel's Google Business Profile (Dec 2026):
+   *   Google review summary: 4.8 — 974 reviews
+   *   (verified via search.google.com/local/reviews?placeid=ChIJY0n_aQBvczkRbrKw5mX1bmA)
+   * These same figures also power the Testimonials Google badge and the
+   * hero rating line. Update them whenever the Google profile changes.
    */
   rating: {
-    value: "", // e.g. "4.9"
-    count: "", // e.g. "1240"
+    value: "4.8", // Google Business Profile aggregate rating
+    count: "974", // total Google review count
   },
 
   /**
@@ -158,9 +167,13 @@ export const BUSINESS = {
     // Figures cross-checked with Google Maps / OTA listings for "Near Shani
     // Dev Mandir, Kailash Nagar" (Oct 2026). Walk times at ~4.5 km/h, drive
     // times for auto/car via the shortest motorable route.
+    // premMandir RE-MEASURED on Google Maps (Dec 2026, directions Hotel RK
+    // Residency → Prem Mandir): fastest DRIVE 12 min / 3.8 km via 100 Feet
+    // Rd/Deepak Rd & Shri Kripalu Ji Maharaj Marg; WALK 27 min / 2.0 km via
+    // 100 Feet Rd/Deepak Rd. The old "0.8 km / 10 min walk" was wrong.
     bankeBihari: { label: "Banke Bihari Mandir", km: "2.2", time: "8 min drive \u00b7 25 min walk" },
     iskcon: { label: "ISKCON Vrindavan", km: "1.6", time: "6 min drive \u00b7 20 min walk" },
-    premMandir: { label: "Prem Mandir", km: "0.8", time: "3 min drive \u00b7 10 min walk" },
+    premMandir: { label: "Prem Mandir", km: "3.8", time: "12 min drive \u00b7 27 min walk" },
     shaniDevMandir: { label: "Shani Dev Mandir", km: "0.2", time: "3 min walk" },
     keshiGhat: { label: "Keshi Ghat (Yamuna)", km: "2.6", time: "9 min drive \u00b7 32 min walk" },
     nidhivan: { label: "Nidhivan", km: "2.5", time: "9 min drive \u00b7 30 min walk" },
@@ -184,13 +197,15 @@ export const BUSINESS = {
     google: "https://share.google/bAySBMTwJPGPewHVM",
 
     /**
-     * TODO: Google Place ID of the hotel — needed to fetch LIVE Google
-     * reviews via the Places API (see src/lib/google-reviews.ts). The
-     * GOOGLE_PLACES_API_KEY env var (owner creates in Google Cloud) is also
-     * required. Until both exist the site shows owner-moderated guest
-     * reviews from the database — nothing invented.
+     * REAL Google Place ID of the hotel — resolved from the owner's share
+     * link (Dec 2026): Place ID ChIJY0n_aQBvczkRbrKw5mX1bmA. Needed to
+     * fetch LIVE Google reviews via the Places API (see
+     * src/lib/google-reviews.ts); the GOOGLE_PLACES_API_KEY env var (owner
+     * creates in Google Cloud) is also required. Until the key exists the
+     * site shows owner-moderated guest reviews from the database plus the
+     * verified BUSINESS.rating figures above — nothing invented.
      */
-    googlePlaceId: "",
+    googlePlaceId: "ChIJY0n_aQBvczkRbrKw5mX1bmA",
 
     /** Owner-supplied TripAdvisor listing URL (real, verified by owner). */
     tripadvisor: "https://www.tripadvisor.in/Hotel_Review-g951350-d33536283-Reviews-Hotel_R_K_Residency-Vrindavan_Mathura_District_Uttar_Pradesh.html",

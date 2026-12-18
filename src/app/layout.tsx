@@ -56,17 +56,17 @@ const inter = Inter({
  */
 const baseMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Hotel near Banke Bihari Mandir, Vrindavan | RK Residency",
+  title: "Hotel near Prem Mandir & ISKCON, Vrindavan | RK Residency",
   description:
-    "Heritage hotel near Banke Bihari Mandir & ISKCON Vrindavan. Satvik dining, serene rooms on the Yamuna. Book direct for the best price.",
+    "Clean, family-friendly rooms near Prem Mandir & ISKCON Vrindavan. Satvik breakfast included. Book direct.",
   authors: [{ name: "RK Residency" }],
   // NOTE: no site-wide canonical here. Canonicals are set PER PAGE
   // (self-referencing, built from SITE_URL) in each route's metadata so no
   // page ever inherits another page's canonical.
   openGraph: {
-    title: "Hotel near Banke Bihari Mandir, Vrindavan | RK Residency",
+    title: "Hotel near Prem Mandir & ISKCON, Vrindavan | RK Residency",
     description:
-      "Heritage hotel near Banke Bihari Mandir & ISKCON Vrindavan. Satvik dining, serene rooms on the Yamuna. Book direct for the best price.",
+      "Clean, family-friendly rooms near Prem Mandir & ISKCON Vrindavan. Satvik breakfast included. Book direct.",
     url: "/",
     siteName: "RK Residency",
     locale: "en_IN",
@@ -84,9 +84,9 @@ const baseMetadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Hotel near Banke Bihari Mandir, Vrindavan | RK Residency",
+    title: "Hotel near Prem Mandir & ISKCON, Vrindavan | RK Residency",
     description:
-      "Heritage hotel near Banke Bihari Mandir & ISKCON Vrindavan. Book direct for the best price.",
+      "Clean, family-friendly rooms near Prem Mandir & ISKCON Vrindavan. Satvik breakfast included. Book direct.",
     images: [OG_IMAGE_DEFAULT],
   },
   robots: {

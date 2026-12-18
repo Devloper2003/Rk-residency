@@ -248,6 +248,14 @@ export function CountUp({
   // previously crashed the entire page inside toLocaleString. Coerce to a
   // finite number so a bad stat can never take the site down again.
   const safeEnd = Number.isFinite(Number(end)) ? Number(end) : 0;
+  // Decimal stats (e.g. the Google rating 4.8) must not be rounded away by
+  // Math.round — keep one decimal place for non-integer values so the count
+  // ends on exactly the real figure, never "5".
+  const hasDecimal = safeEnd % 1 !== 0;
+  const format = (v: number) =>
+    hasDecimal
+      ? Number(v.toFixed(1)).toLocaleString("en-IN")
+      : Math.round(v).toLocaleString("en-IN");
   return (
     <motion.span
       className={className}
@@ -270,8 +278,7 @@ export function CountUp({
           const animate = (now: number) => {
             const p = Math.min(1, (now - start) / (duration * 1000));
             const eased = 1 - Math.pow(1 - p, 3);
-            const val = Math.round(safeEnd * eased);
-            span.textContent = `${prefix}${val.toLocaleString("en-IN")}${suffix}`;
+            span.textContent = `${prefix}${format(safeEnd * eased)}${suffix}`;
             if (p < 1) requestAnimationFrame(animate);
           };
           requestAnimationFrame(animate);

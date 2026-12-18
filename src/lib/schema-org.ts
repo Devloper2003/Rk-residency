@@ -81,7 +81,7 @@ export function hotelJsonLd(opts?: {
     name: SITE_NAME,
     url: SITE_URL,
     image: absoluteImage(DEFAULT_OG_IMAGE),
-    description: "Heritage hotel in Vrindavan near Banke Bihari Mandir — satvik dining, serene rooms and concierge darshan assistance on the banks of the Yamuna.",
+    description: "Clean, family-friendly rooms near Prem Mandir & ISKCON Vrindavan. Satvik breakfast included. Book direct.",
     address: {
       "@type": "PostalAddress",
       streetAddress: BUSINESS.address.streetAddress,

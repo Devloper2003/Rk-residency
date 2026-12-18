@@ -66,7 +66,10 @@ export function Footer() {
   const brandTagline = useSettingValue("brand_tagline", "Vrindavan · Braj");
   // Founding year from site.config — the footer, about page and years
   // counter all show the SAME year (TODO: owner confirms 2024 vs 2014).
-  const footerDesc = useContentValue("footer.description", `A heritage-luxury residency on the banks of the Yamuna, welcoming pilgrims and devotee families since ${BUSINESS.establishedYear}. A guest is a visiting deity.`);
+  // Owner rule (Dec 2026): no "heritage-luxury"/"on the Yamuna" positioning.
+  // Fallback matches the live Admin → Content row; the DB value wins at
+  // runtime either way.
+  const footerDesc = useContentValue("footer.description", `Established in ${BUSINESS.establishedYear}, RK Residency is a peaceful retreat in the sacred heart of Vrindavan, where faith, comfort, and heartfelt hospitality come together to create unforgettable stays.`);
   const newsletterHeading = useContentValue("footer.newsletter_heading", "Stay in the circle");
   const newsletterTitle = useContentValue("footer.newsletter_title", "Festival calendars, member offers & Braj stories");
   const newsletterBody = useContentValue("footer.newsletter_body", "One email a fortnight. Never spam. Unsubscribe anytime.");

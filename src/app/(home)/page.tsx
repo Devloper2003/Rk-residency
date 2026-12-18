@@ -11,9 +11,9 @@ import { getSeoKeywords } from "@/lib/seo-keywords.server";
 
 export const dynamic = "force-dynamic";
 
-const pageTitle = "Hotel near Banke Bihari Mandir, Vrindavan | RK Residency";
+const pageTitle = "Hotel near Prem Mandir & ISKCON, Vrindavan | RK Residency";
 const pageDescription =
-  "Heritage hotel near Banke Bihari Mandir & ISKCON Vrindavan. Satvik dining, serene rooms on the Yamuna. Book direct for the best price.";
+  "Clean, family-friendly rooms near Prem Mandir & ISKCON Vrindavan. Satvik breakfast included. Book direct.";
 
 export const metadata: Metadata = {
   alternates: {
