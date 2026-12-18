@@ -78,18 +78,13 @@ function makeClient(): PrismaClient {
   pool.on('error', (err) => {
     const g = globalThis as unknown as { __RK_POOL_ERRS__?: number }
     g.__RK_POOL_ERRS__ = (g.__RK_POOL_ERRS__ ?? 0) + 1
-    console.error('[db] pg pool client error (pool will be replaced):', err?.message)
-    gBurst.__RK_DB_BURST__ = undefined
+    console.error('[db] pg pool client error (client discarded, pool kept):', err?.message)
+    // Deliberately NO burst replacement here: pg.Pool discards the dead client
+    // itself and the next pool.connect() opens a fresh socket. Replacing the
+    // whole pool (the old behaviour) piled up half-open sockets per isolate
+    // until the Hyperdrive per-isolate connection quota was exhausted — every
+    // further connect then failed instantly (the 500/1101 cascade).
   })
-  // Warm-up connect: start the pool's single socket immediately so page
-  // queries queue behind (and reuse) it instead of each racing their own
-  // connect. A failed warm-up just marks the burst for replacement.
-  pool
-    .connect()
-    .then((c) => c.release())
-    .catch(() => {
-      gBurst.__RK_DB_BURST__ = undefined
-    })
   const adapter = new PrismaPg(pool)
   return new PrismaClient({ adapter })
 }
@@ -129,7 +124,13 @@ const gBurst = globalThis as unknown as {
   __RK_DB_BURST__?: { client: PrismaClient; stamp: number }
 }
 
-const BURST_TTL_MS = 120_000
+// 10 minutes. ONE pool per isolate for as long as possible: replacing the
+// pool (the old 120 s burst behaviour) opened new sockets while the old
+// ones lingered, exhausting the Hyperdrive per-isolate connection quota and
+// cascading into instant connect failures + 1101 isolate aborts. pg.Pool
+// already self-heals: idle sockets close after idleTimeoutMillis and the
+// next query opens a fresh one.
+const BURST_TTL_MS = 600_000
 
 /** Returns the current burst's healthy PrismaClient (creates one if stale). */
 export function getDb(): PrismaClient {
@@ -226,7 +227,10 @@ function makeRetryable(prop: string | symbol, method?: string | symbol) {
         const msg = e instanceof Error ? `${e.name}: ${e.message}` : String(e)
         if (attempt >= 3 || !CONNECT_ERR.test(msg)) throw e
         console.error(`[db] retry ${attempt}/2 after: ${msg}`)
-        gBurst.__RK_DB_BURST__ = undefined
+        // NO burst replacement: the SAME pool is reused — pg discards the
+        // failed/timed-out client internally, so the next attempt opens one
+        // fresh socket. (Dropping the pool here multiplied sockets per
+        // isolate and tripped the Hyperdrive connection quota.)
         await new Promise((r) => setTimeout(r, attempt === 1 ? 50 : 150))
       }
     }

@@ -37,6 +37,13 @@
                 // see https://opennext.js.org/cloudflare/howtos/image
                 "binding": "IMAGES"
         },
+        "observability": {
+                // Capture console.* logs (db retries, pool errors, cron results)
+                // so production DB issues can be diagnosed from Workers Logs
+                // without needing `wrangler tail` permission.
+                "enabled": true,
+                "head_sampling_rate": 1
+        },
         "hyperdrive": [
                 {
                         // Pooled, warm connections to the Neon Postgres database.
