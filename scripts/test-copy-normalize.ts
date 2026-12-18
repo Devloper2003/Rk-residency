@@ -125,6 +125,16 @@ check(
   "A heritage hotel in",
   "A peaceful stay in"
 );
+check(
+  "about.title_line1 ACTUAL DB value 'A divine  home on the' → 'A peaceful stay in'",
+  "A divine  home on the",
+  "A peaceful stay in"
+);
+check(
+  "about.title_line2 'Braj bhoomi' → 'holy Vrindavan'",
+  "Braj bhoomi",
+  "holy Vrindavan"
+);
 
 // 9. Testimonials aggregate badge heal.
 check(

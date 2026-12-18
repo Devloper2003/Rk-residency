@@ -58,6 +58,17 @@ const RULES: [RegExp, string][] = [
     "A peaceful stay in",
   ],
   [
+    // The DB row's ACTUAL stored value (live-audited Dec 2026): "A divine
+    //  home on the" + line2 "Braj bhoomi" — same de-heritaged canonicals.
+    /^A divine\s+home on the\.?$/i,
+    "A peaceful stay in",
+  ],
+  [
+    // about.title_line2 DB row → completes the de-heritaged /about H1.
+    /^Braj bhoomi\.?$/i,
+    "holy Vrindavan",
+  ],
+  [
     // testimonials.aggregate_rating DB row ("4.9") → the REAL Google
     // aggregate, so the badge never contradicts hero rating/JSON-LD.
     /^4\.9\.?$/,
