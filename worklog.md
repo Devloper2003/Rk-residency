@@ -424,3 +424,11 @@ Stage Summary:
 - sync-real-claims-content.ts: about.title_line1/line2 rows added (v2 me miss the — owner run ke baad bhi "A heritage hotel in" dikhna).
 - test-copy-normalize.ts: 18/18 PASS (naye: H1 rows, tagline regression, about title, 4.9 badge, stats heal dono direction). tsc 0, eslint clean.
 - Known non-issue: RSC flight payload me RAW DB strings script-JSON me dikhte hain (rendered DOM clean hai) — owner DB run ke baad payload bhi clean.
+
+## 2026-12-18 (final) — v3c: LIVE VERIFIED end-to-end (4 pushes: da0f9b8 → 322b8cc → 95b54f5 → ba46c41 → 3c3886e)
+- Live curl audits after each deploy caught 3 render-path gaps the DB overrides exposed:
+  1. H1: DB hero.slides JSON per-slide headline fields BYPASSED the healed headline rows (currentSlideData.headline_line1 || headlineLine1) → fix 95b54f5: H1 ALWAYS uses keyword lines (v2 design: slides rotate images only). Live H1 = "Hotel Near Prem Mandir & ISKCON, Vrindavan" ✓
+  2. Badge: DB row's REAL value was "Vrindavan · On the banks of the Yamuna" (prefix variant) → generic strip left "Vrindavan · " dangling → fix ba46c41: exact prefix rule → canonical badge + separator-consuming generic strip. Live badge ✓
+  3. /about H1: DB rows = "A divine  home on the" + "Braj bhoomi" (NOT the assumed "A heritage hotel in") → fix 3c3886e: exact rules → "A peaceful stay in holy Vrindavan". Live ✓
+- FINAL LIVE STATE (curl, rendered DOM): home H1 keyword+title-matched ✓, hero line "A peaceful, family-friendly stay 1.6 km from ISKCON Vrindavan" verbatim ✓, badge "Vrindavan · Near Prem Mandir & ISKCON" ✓, rating "4.8 · 974 reviews on Google" (hero + testimonials) ✓, ZERO rendered: On the banks of the Yamuna / heritage-luxury / 4.9 / 48,000+ / 1,240+ / 4 Temples within / 35 rooms / Where the spirit of Braj (H1) ✓. /about H1 "A peaceful stay in holy Vrindavan" ✓, stats verifiable (>22<) ✓.
+- REMAINING (owner one-liner, unchanged): RSC flight payload me RAW DB strings script-JSON me hai (visible DOM clean) — DATABASE_URL="postgresql://…" bun run scripts/sync-real-claims-content.ts run karte hi source rows + payload bhi clean. 21/21 offline assertions green.
