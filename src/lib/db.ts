@@ -61,11 +61,13 @@ function makeClient(): PrismaClient {
   // fresh pool instead (self-healing).
   const pool = new pg.Pool({
     connectionString,
-    // max 2: the legacy downloadToken backfill (below) grabs one slot on every
-    // fresh isolate/burst. With max 1 the request's own query queued behind it
-    // and died at connectionTimeoutMillis — the "first request 500s, second
-    // succeeds" pattern. One spare slot removes that head-of-line blocking.
-    max: 2,
+    // max 1: fresh parallel connects (2+ sockets opened at once on a brand-new
+    // pool) are the flaky operation on workerd+Hyperdrive — single-socket
+    // connects settle in <300 ms reliably (keepalive pings: 13-350 ms). One
+    // socket per pool serializes everything behind ONE connect; the retry
+    // wrapper below recovers the rare hang. The deferred+indexed backfill no
+    // longer competes for a slot, so 1 is safe again.
+    max: 1,
     // A healthy Hyperdrive connect completes in well under 1.5 s. Anything
     // longer means the origin pool is saturated and the connect is queued —
     // failing fast (clean app-level error) beats hanging a whole render for
@@ -79,6 +81,15 @@ function makeClient(): PrismaClient {
     console.error('[db] pg pool client error (pool will be replaced):', err?.message)
     gBurst.__RK_DB_BURST__ = undefined
   })
+  // Warm-up connect: start the pool's single socket immediately so page
+  // queries queue behind (and reuse) it instead of each racing their own
+  // connect. A failed warm-up just marks the burst for replacement.
+  pool
+    .connect()
+    .then((c) => c.release())
+    .catch(() => {
+      gBurst.__RK_DB_BURST__ = undefined
+    })
   const adapter = new PrismaPg(pool)
   return new PrismaClient({ adapter })
 }
