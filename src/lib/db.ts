@@ -173,11 +173,78 @@ function runLegacyBackfill(client: PrismaClient): void {
  * unchanged, but each access resolves against the CURRENT burst's client, so
  * a request landing on a suspended-and-resumed isolate can never touch a dead
  * socket pool.
+ *
+ * CONNECT-LEVEL RETRY: live diagnostics (2026-12) showed the first connect
+ * attempt of a fresh pool/burst hangs ~50% of the time (pg's "timeout
+ * exceeded when trying to connect" at connectionTimeoutMillis, even THROUGH
+ * Hyperdrive) and the very next attempt succeeds in <1 s — the classic
+ * "page 500s at 3.5 s, immediate retry 200" pattern. So instead of surfacing
+ * that failure to the page, method calls through the proxy classify the
+ * error and, for connection-class failures only, drop the sick burst client
+ * and retry on a brand-new pool (up to 2 retries). Non-connection errors
+ * (validation, unique constraints, ...) and $transaction (whose callback
+ * must never re-execute) are never retried.
  */
+const CONNECT_ERR =
+  /timeout exceeded|connection (terminated|closed|reset|refused|rejected)|econn(reset|refused)|pool error|too many connections|terminating connection|socket|network|broken pipe/i
+
+const NO_RETRY_PROPS = new Set(['$transaction', '$extends', '$on', '$connect', '$disconnect'])
+
+/**
+ * Builds an async method wrapper that re-resolves the CURRENT burst client on
+ * every attempt. `prop` is the property on the PrismaClient (a model delegate
+ * like `room` or a direct member like `$queryRawUnsafe`); `method` is set when
+ * the call goes through a delegate (e.g. room.findMany → prop='room',
+ * method='findMany').
+ */
+function makeRetryable(prop: string | symbol, method?: string | symbol) {
+  return async (...args: unknown[]): Promise<unknown> => {
+    for (let attempt = 1; ; attempt++) {
+      // Re-resolve per attempt: after a failure the burst is dropped below,
+      // so the next getDb() builds a fresh pool with fresh sockets.
+      const c = getDb() as unknown as Record<PropertyKey, unknown>
+      const owner = (method === undefined ? c : (c[prop] as object | undefined)) as object | undefined
+      const raw = method === undefined ? c[prop] : (owner as Record<PropertyKey, unknown> | undefined)?.[method]
+      const fn = raw as (...a: unknown[]) => Promise<unknown>
+      try {
+        if (typeof fn !== 'function') {
+          throw new Error(`[db] ${String(prop)}${method ? `.${String(method)}` : ''} is not a function`)
+        }
+        return await fn.apply(owner ?? c, args)
+      } catch (e) {
+        const msg = e instanceof Error ? `${e.name}: ${e.message}` : String(e)
+        if (attempt >= 3 || !CONNECT_ERR.test(msg)) throw e
+        console.error(`[db] retry ${attempt}/2 after: ${msg}`)
+        gBurst.__RK_DB_BURST__ = undefined
+        await new Promise((r) => setTimeout(r, attempt === 1 ? 50 : 150))
+      }
+    }
+  }
+}
+
 export const db: PrismaClient = new Proxy({} as PrismaClient, {
   get(_target, prop) {
     const client = getDb()
     const value = Reflect.get(client as unknown as object, prop, client)
-    return typeof value === 'function' ? (value as (...a: unknown[]) => unknown).bind(client) : value
+
+    if (typeof value === 'function') {
+      if (NO_RETRY_PROPS.has(String(prop))) {
+        return (value as (...a: unknown[]) => unknown).bind(client)
+      }
+      return makeRetryable(prop)
+    }
+    if (value && typeof value === 'object') {
+      // Prisma model delegate (db.room, db.booking, db.siteSetting, ...) —
+      // hand back a proxy whose function members get the same retry
+      // treatment; non-function members pass through untouched.
+      return new Proxy(value as object, {
+        get(t, m) {
+          const v = Reflect.get(t, m, t)
+          if (typeof v !== 'function') return v
+          return makeRetryable(prop, m)
+        },
+      })
+    }
+    return value
   },
 })
