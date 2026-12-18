@@ -41,7 +41,7 @@ async function probeStages(cs: string): Promise<Record<string, string | number>>
   if (out.tcp_ms !== undefined) {
     const t1 = Date.now();
     await new Promise<void>((resolve) => {
-      const s = tls.connect({ host, port, servername: host, family: 4 });
+      const s = tls.connect({ host, port, servername: host });
       s.setTimeout(5000, () => {
         out.tls = "timeout";
         s.destroy();
