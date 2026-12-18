@@ -50,8 +50,16 @@ export function getDbSource(): 'hyperdrive' | 'direct' {
 }
 
 function makeClient(): PrismaClient {
-  const hd = hyperdriveUrl()
-  const connectionString = hd ?? (process.env.DATABASE_URL || '')
+  // TEMP DIAGNOSIS (2026-12): prefer the DIRECT Neon pooler URL and fall back
+  // to Hyperdrive. Logs show fresh connects hang ~50% of the time THROUGH
+  // Hyperdrive (pg "timeout exceeded when trying to connect"), even with a
+  // 1-min keepalive ping, while the direct pooler path was rock-stable on
+  // Vercel and the early Workers deploys. If the direct path is stable here,
+  // the Hyperdrive config's ORIGIN URL (set in the dashboard) is the culprit —
+  // most likely the non-pooler Neon endpoint, whose compute accepts new
+  // connections slowly. Flip the order back once the origin is fixed.
+  const hd = process.env.DATABASE_URL ? null : hyperdriveUrl()
+  const connectionString = process.env.DATABASE_URL || hd || ''
   lastDbSource = hd ? 'hyperdrive' : 'direct'
   // Explicit Pool instead of config: pg.Pool emits a Node-style 'error' event
   // whenever an idle/background client dies (socket closed by Hyperdrive or
