@@ -40,6 +40,12 @@ import { neonConfig } from '@neondatabase/serverless'
 // not bundled here).
 neonConfig.webSocketConstructor = (globalThis as unknown as { WebSocket: typeof WebSocket })
   .WebSocket
+// Route regular pool.query() calls through plain HTTP fetch instead of
+// WebSocket handshakes — fetch survives parallel bursts far better on
+// Workers (the 10-way parallel stress test 500'd 2/10 requests when every
+// query raced its own WebSocket handshake). Interactive transactions still
+// use the WebSocket session, so booking/payment code is unaffected.
+neonConfig.poolQueryViaFetch = true
 
 /** Which connection path the current client uses — reported by /api/cron/db-keepalive. */
 let lastDbSource: 'neon-ws' | 'legacy-pg' = 'neon-ws'
