@@ -32,7 +32,9 @@ export const FAQS: FAQ[] = [
   {
     category: "Booking",
     q: "Do I need to pay a deposit or full amount at booking?",
-    a: "For Pay-at-Hotel bookings, no deposit is required — we hold a valid card on file. For Razorpay/Stripe bookings, the full amount is charged at confirmation. Rates are shown per night; a single 5% GST is added at checkout — you always see the full itemised total before you pay. No other charges, no hidden fees.",
+    // Owner directive (Dec 2026): Pay-at-Hotel must NOT require a card on
+    // file — UPI / no-card payment on arrival is the offered option.
+    a: "For Pay-at-Hotel bookings, no deposit and no card are required — reserve now and pay 100% on arrival by UPI, card, or cash at the front desk. For online (Razorpay) bookings, the full amount is charged at confirmation. Rates are shown per night; a single 5% GST is added at checkout — you always see the full itemised total before you pay. No other charges, no hidden fees.",
   },
   {
     category: "Booking",

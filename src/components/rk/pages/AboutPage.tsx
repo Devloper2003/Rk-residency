@@ -23,7 +23,8 @@ const TIMELINE = [
 ];
 
 const TEAM = [
-  { name: "Shailedra Singh", role: "Founder & Managing Director", bio: "Third-generation Vrindavan resident. Personally greets every guest at check-in." },
+  // Owner spelling correction (Dec 2026): "Shailendra", not "Shailedra".
+  { name: "Shailendra Singh", role: "Founder & Managing Director", bio: "Third-generation Vrindavan resident. Personally greets every guest at check-in." },
   { name: "Shikha Chaudhary", role: "Administrator", bio: "Committed to making every stay in Vrindavan comfortable, peaceful, and memorable." },
   { name: "Anil Sharma", role: "Operation Manager", bio: "Passionate about operational excellence and creating memorable guest experiences every day." },
   
@@ -37,11 +38,13 @@ export function AboutPage({ roomsTotal }: { roomsTotal?: number }) {
   const titleLine1 = realDistanceCopy(useContentValue("about.title_line1", "A peaceful stay in"));
   const titleLine2 = realDistanceCopy(useContentValue("about.title_line2", "holy Vrindavan"));
   const image = useContentValue("about.image", "/uploads/rk-residency-vrindavan-heritage-room.webp");
-  const imageAlt = useContentValue("about.image_alt", "A Peaceful Retreat in the Heart of Vrindavan");
+  // Heal an old DB alt row ("Heritage luxury room") at render time.
+  const imageAlt = realDistanceCopy(useContentValue("about.image_alt", "A Peaceful Retreat in the Heart of Vrindavan"));
   const imageCaptionLabel = useContentValue("about.image_caption_label", "Heart of Vrindavan");
   const imageCaptionSub = useContentValue("about.image_caption_sub", "A peaceful retreat in Kailash Nagar");
   const closingQuote = useContentValue("about.closing_quote", "Krishna sends them. We serve them. That is the arrangement.");
-  const closingAttribution = useContentValue("about.closing_attribution", "— Shailedra Singh, Founder");
+  // Heal a stale DB row (old spelling "Shailedra") at render time.
+  const closingAttribution = realDistanceCopy(useContentValue("about.closing_attribution", "— Shailendra Singh, Founder"));
   const story = parseJsonArray<string>(useContentValue("about.story", "[]"), ["In 1986, Shyam Khandelwal's grandparents built a modest house in Kailash Nagar.", "For decades, the house was simply the family home.", "The family opened the residence to paying guests, keeping the founding principle unchanged.", "Today, RK Residency welcomes devotees from across the country."]);
   const values = parseJsonArray<{ icon: string; title: string; body: string }>(useContentValue("about.values", "[]"), VALUES.map(v => ({ icon: v.icon.name, title: v.title, body: v.body })));
   const timeline = parseJsonArray<{ year: string; title: string; body: string }>(useContentValue("about.timeline", "[]"), TIMELINE);
@@ -81,8 +84,9 @@ export function AboutPage({ roomsTotal }: { roomsTotal?: number }) {
                  <div className="mt-5 space-y-4 font-display text-base leading-relaxed text-charcoal-soft">
             <p>
   Founded in <strong>{BUSINESS.establishedYear}</strong>, <span className="text-marsala">RK Residency</span> was established in the
-  Kailash Nagar area of the sacred city of Vrindavan — near the temples of
-  Shri Banke Bihari Ji and ISKCON — as a heartfelt tribute to the legacy of
+  Kailash Nagar area of the sacred city of Vrindavan —{" "}
+  {BUSINESS.distances.iskcon.km} km from ISKCON Vrindavan and{" "}
+  {BUSINESS.distances.bankeBihari.km} km from Banke Bihari Mandir — as a heartfelt tribute to the legacy of
   <strong> Late Shri Ravi Karan Singh</strong>, whose supreme sacrifice during
   the <em className="text-teal">Kargil War</em> continues to inspire us.
   Guided by the divine blessings of <strong>Shri Banke Bihari Ji</strong>, our

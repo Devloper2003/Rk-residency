@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 
 import { useContentValue } from "@/lib/site-content";
 import { motion } from "framer-motion";
-import { Tag, Calendar, Check, ArrowRight, Clock } from "lucide-react";
+import { Tag, Calendar, Check, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { offerHasRealEnd, formatOfferDate } from "@/lib/offer-validity";
 import { Reveal, Lotus, SectionDivider } from "./Motifs";
 
 export type Offer = {
@@ -83,12 +84,10 @@ export function Offers({ onBookClick, limit, initialOffers }: { onBookClick: () 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {items.map((o, i) => {
               const perks: string[] = JSON.parse(o.perks || "[]");
-              const validUntil = new Date(o.validUntil);
-              const now = new Date();
-              const daysLeft = Math.max(
-                0,
-                Math.ceil((validUntil.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-              );
+              // Owner rule: show the REAL end date, or "Year-round" when the
+              // offer has no real end date — never a countdown next to a
+              // "Year-round" badge (see src/lib/offer-validity.ts).
+              const hasEndDate = offerHasRealEnd(o.validUntil);
               return (
                 <motion.article
                   key={o.id}
@@ -167,10 +166,10 @@ export function Offers({ onBookClick, limit, initialOffers }: { onBookClick: () 
                           i === 0 ? "text-ivory/70" : "text-charcoal-soft"
                         }`}
                       >
-                        {daysLeft > 0 ? (
+                        {hasEndDate ? (
                           <>
-                            <Clock className="h-3.5 w-3.5" />
-                            <span>{daysLeft} days left</span>
+                            <Calendar className="h-3.5 w-3.5" />
+                            <span>Valid till {formatOfferDate(o.validUntil)}</span>
                           </>
                         ) : (
                           <>

@@ -9,6 +9,7 @@ import { Reveal, Lotus } from "../Motifs";
 import { useRouter } from "@/lib/router";
 import { useContactInfo } from "@/lib/use-contact-info";
 import { BUSINESS } from "@/lib/site.config";
+import { offerHasRealEnd, formatOfferDate } from "@/lib/offer-validity";
 
 type Offer = {
   id: string; slug: string; title: string; tagline: string; description: string;
@@ -70,12 +71,9 @@ export function OffersListPage({
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {offers.map((o, i) => {
             const perks: string[] = JSON.parse(o.perks || "[]");
-            const validUntil = new Date(o.validUntil);
-            const now = new Date();
-            const daysLeft = Math.max(
-              0,
-              Math.ceil((validUntil.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-            );
+            // Owner rule: REAL end date or "Year-round" — never a countdown
+            // beside a "Year-round" badge (src/lib/offer-validity.ts).
+            const hasEndDate = offerHasRealEnd(o.validUntil);
             return (
               <motion.button
                 key={o.id}
@@ -127,8 +125,8 @@ export function OffersListPage({
                   </ul>
                   <div className="mt-auto flex items-center justify-between border-t border-current/10 pt-4">
                     <div className={`flex items-center gap-1.5 text-xs ${i === 0 ? "text-ivory/70" : "text-charcoal-soft"}`}>
-                      {daysLeft > 0 ? (
-                        <><Clock className="h-3.5 w-3.5" /><span>{daysLeft} days left</span></>
+                      {hasEndDate ? (
+                        <><Calendar className="h-3.5 w-3.5" /><span>Valid till {formatOfferDate(o.validUntil)}</span></>
                       ) : (
                         <><Calendar className="h-3.5 w-3.5" /><span>Year-round</span></>
                       )}
@@ -237,12 +235,13 @@ export function OfferDetailPage({ slug, onBookClick }: { slug: string; onBookCli
   }
 
   const perks: string[] = JSON.parse(offer.perks || "[]");
+  // Owner rule: the detail page also shows only REAL dates — the validity
+  // line and the countdown box appear ONLY when a real end date exists.
+  const hasEndDate = offerHasRealEnd(offer.validUntil);
   const validUntil = new Date(offer.validUntil);
-  const validFrom = new Date(offer.validFrom);
-  const daysLeft = Math.max(
-    0,
-    Math.ceil((validUntil.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
-  );
+  const daysLeft = hasEndDate
+    ? Math.max(0, Math.ceil((validUntil.getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+    : 0;
 
   return (
     <PageShell
@@ -279,9 +278,9 @@ export function OfferDetailPage({ slug, onBookClick }: { slug: string; onBookCli
         )}
         <div className="absolute inset-x-0 bottom-0 p-6 text-ivory">
           <div className="font-display text-xs uppercase tracking-wider text-gold-soft">
-            Valid {validFrom.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
-            {" → "}
-            {validUntil.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+            {hasEndDate
+              ? <>Valid {formatOfferDate(offer.validFrom)} → {formatOfferDate(offer.validUntil)}</>
+              : "Valid year-round"}
           </div>
         </div>
       </div>
@@ -306,8 +305,9 @@ export function OfferDetailPage({ slug, onBookClick }: { slug: string; onBookCli
             ))}
           </ul>
 
-          {/* Countdown */}
-          {daysLeft > 0 && daysLeft < 60 && (
+          {/* Countdown — only for offers with a REAL end date; a year-round
+              standing offer never shows one (owner rule Dec 2026). */}
+          {hasEndDate && daysLeft > 0 && daysLeft < 60 && (
             <div className="mt-8 rounded-2xl border border-marsala/30 bg-marsala/5 p-5 text-center">
               <div className="font-display text-xs uppercase tracking-wider text-marsala">
                 Time-sensitive package

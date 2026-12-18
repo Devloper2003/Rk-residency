@@ -32,7 +32,9 @@ const db = new PrismaClient();
 const RENAMES: Record<string, { filename: string; alt: string }> = {
   // Brand / chrome
   "4554e352db41d79f": { filename: "rk-residency-vrindavan-logo.webp", alt: "RK Residency Vrindavan hotel logo" },
-  "1b353f97f07cb823": { filename: "rk-residency-vrindavan-hero.webp", alt: "RK Residency Vrindavan hotel near Banke Bihari Mandir at golden hour" },
+  // Owner rule (Dec 2026): hero alt carries NO proximity claim — the hotel is
+  // identified by its area (Kailash Nagar), not "near Banke Bihari Mandir".
+  "1b353f97f07cb823": { filename: "rk-residency-vrindavan-hero.webp", alt: "RK Residency Vrindavan hotel in Kailash Nagar at golden hour" },
 
   // Rooms / property
   "5b87a4725175feac": { filename: "rk-residency-vrindavan-heritage-room.webp", alt: "Heritage room interior at RK Residency Vrindavan with jharokha window" },
@@ -43,9 +45,9 @@ const RENAMES: Record<string, { filename: string; alt: string }> = {
   "7ff0f47ff2a66e6b": { filename: "rk-residency-vrindavan-braj-thali.webp", alt: "Satvik Braj thali on a brass plate at RK Residency" },
 
   // Temples & experiences
-  "a78f283997ee8a40": { filename: "rk-residency-vrindavan-banke-bihari-mandir.webp", alt: "Banke Bihari Mandir, Vrindavan — a short walk from RK Residency" },
+  "a78f283997ee8a40": { filename: "rk-residency-vrindavan-banke-bihari-mandir.webp", alt: "Banke Bihari Mandir, Vrindavan — 2.2 km from RK Residency" },
   "d8278639f939d1d5": { filename: "rk-residency-vrindavan-iskcon-temple.webp", alt: "ISKCON Sri Krishna Balaram Mandir, Vrindavan" },
-  "d624900c0a75cde5": { filename: "rk-residency-vrindavan-prem-mandir.webp", alt: "Prem Mandir, Vrindavan — white marble temple near RK Residency" },
+  "d624900c0a75cde5": { filename: "rk-residency-vrindavan-prem-mandir.webp", alt: "Prem Mandir, Vrindavan — white marble temple, 3.8 km from RK Residency" },
   "cd5954906d1083df": { filename: "rk-residency-vrindavan-nidhivan.webp", alt: "Nidhivan sacred grove, Vrindavan" },
   "63e4076580ba26bc": { filename: "rk-residency-vrindavan-yamuna-aarti-keshi-ghat.webp", alt: "Yamuna aarti ceremony at Keshi Ghat, Vrindavan" },
   "3c15d4a30a5b3073": { filename: "rk-residency-vrindavan-banke-bihari-mandir-gate.webp", alt: "Entrance gate of Banke Bihari Mandir, Vrindavan" },

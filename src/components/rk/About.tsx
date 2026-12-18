@@ -29,7 +29,9 @@ export function About({ roomsTotal }: { roomsTotal?: number }) {
   const founderQuote = useContentValue("about.founder_quote", "");
   const founderName = useContentValue("about.founder_name", "");
   const image = useContentValue("about.image", "/uploads/rk-residency-vrindavan-heritage-room.webp");
-  const imageAlt = useContentValue("about.image_alt", "Guest room");
+  // Heal an old DB alt row ("Heritage luxury room") at render time — the
+  // source row is fixed by scripts/sync-real-claims-content.ts.
+  const imageAlt = realDistanceCopy(useContentValue("about.image_alt", "Guest room"));
   const imageCaptionLabel = useContentValue("about.image_caption_label", "Heart of Vrindavan");
   const imageCaptionSub = useContentValue("about.image_caption_sub", "Heart of Vrindavan");
   // Audit H2 — only VERIFIABLE stats: years (from establishedYear), rooms
@@ -100,10 +102,14 @@ export function About({ roomsTotal }: { roomsTotal?: number }) {
             </div>
           </Reveal>
           <Reveal delay={0.05}>
+            {/* /about-section H1 lines — rendered from the healed DB rows
+                (realDistanceCopy maps a stored "A divine home on the" /
+                "Braj bhoomi" pair to the de-heritaged keyword lines). The
+                old hardcoded poetic H2 is gone. */}
             <h2 className="font-serif text-3xl font-semibold leading-tight text-charcoal sm:text-5xl lg:text-6xl">
-              A divine  home on the
+              {titleLine1}
               <br />
-              <span className="text-teal italic">Braj bhoomi</span>
+              <span className="text-teal italic">{titleLine2}</span>
             </h2>
           </Reveal>
         </div>
@@ -176,9 +182,10 @@ export function About({ roomsTotal }: { roomsTotal?: number }) {
             <Reveal delay={0.1}>
               <div className="mt-6 space-y-4 text-base leading-relaxed text-charcoal-soft">
                 <p>
-                  Nestled in the Kailash Nagar area of Vrindavan — moments from{" "}
+                  Nestled in the Kailash Nagar area of Vrindavan —{" "}
+                  {BUSINESS.distances.bankeBihari.km} km from{" "}
                   <a href="/experiences" className="text-teal underline-offset-2 hover:underline">Banke Bihari Mandir</a>
-                  {" "}and the Yamuna ghats — RK Residency 
+                  {" "}and {BUSINESS.distances.keshiGhat.km} km from the Yamuna ghats at Keshi Ghat — RK Residency 
                   is more than a hotel—it is a sanctuary where faith, 
                   comfort, and hospitality come together. Established in {BUSINESS.establishedYear}, our purpose has always been to create meaningful 
                   experiences for every pilgrim who walks through our doors.
@@ -208,7 +215,7 @@ export function About({ roomsTotal }: { roomsTotal?: number }) {
                   Discover Vrindavan
                 </a>
                 <span className="font-display text-xs uppercase tracking-wider text-charcoal-soft">
-                  — Shailedra Singh, Founder & Managing Director
+                  — Shailendra Singh, Founder & Managing Director
                 </span>
               </div>
             </Reveal>

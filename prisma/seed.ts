@@ -8,7 +8,10 @@ const rooms = [
   {
     slug: "yamuna-suite",
     name: "Yamuna Suite",
-    tagline: "Riverside devotional luxury",
+    // Owner rule (Dec 2026): no "Riverside" positioning — the hotel is in
+    // Kailash Nagar, not on the riverfront. (Render-time heal in
+    // copy-normalize.ts also covers any legacy DB row.)
+    tagline: "Peaceful, family-friendly comfort",
     description:
       "Our flagship suite overlooking the Yamuna, with a private jharokha balcony framed in hand-carved teak.",
     longDescription:
@@ -305,7 +308,10 @@ const offers = [
     ]),
     discountPct: 33,
     validFrom: new Date("2026-01-01"),
-    validUntil: new Date("2026-12-31"),
+    // Standing year-round offer — the 2099 placeholder marks "no real end
+    // date" so the card shows "Year-round" (matching the badge) instead of a
+    // misleading countdown. Convention: src/lib/offer-validity.ts.
+    validUntil: new Date("2099-12-31"),
     imageUrl: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1400&q=80",
     badge: "Year-round",
     featured: false,

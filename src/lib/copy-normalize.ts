@@ -120,6 +120,23 @@ const RULES: [RegExp, string][] = [
   [/\bminutes? from the temple\b/gi, "near the temple"],
   // Catch-all for any other "steps from X" leftover → honest "near X".
   [/\bsteps from\b/gi, "near"],
+  // Room tagline imported from the old listing ("Riverside devotional
+  // luxury") — the hotel is in Kailash Nagar, NOT on the riverfront.
+  // Render-time heal; the source row is fixed by
+  // scripts/sync-real-claims-content.ts (v4 room-tagline update).
+  [/\bRiverside devotional luxury\b/gi, "Peaceful, family-friendly comfort"],
+  // Owner name spelling (Dec 2026): "Shailedra" → "Shailendra" wherever an
+  // old DB row still carries it (about.closing_attribution, about.team).
+  [/\bShailedra\b/gi, "Shailendra"],
+  // Old /about image alt ("Heritage luxury room") — heritage positioning
+  // was removed; alt text becomes a plain, honest description.
+  [/\bHeritage luxury room\b/gi, "Family-friendly room"],
+  // Old hero background alt ("…hotel near Banke Bihari Mandir…") — alt text
+  // must not re-add a proximity claim; the hotel is identified by its area.
+  [
+    /\bRK Residency Vrindavan hotel near Banke Bihari Mandir\b/gi,
+    "RK Residency Vrindavan hotel in Kailash Nagar",
+  ],
 ];
 
 /**

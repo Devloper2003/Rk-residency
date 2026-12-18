@@ -19,7 +19,13 @@ export function Hero({ onBookClick }: { onBookClick: () => void }) {
   });
 
   const bgImage = useContentValue("hero.background_image", "/uploads/rk-residency-vrindavan-hero.webp");
-  const bgImageAlt = useContentValue("hero.background_alt", "RK Residency Vrindavan hotel near Banke Bihari Mandir — golden-hour temple skyline");
+  // Owner rule (Dec 2026): the hero alt text must NOT carry a proximity claim
+  // ("…hotel near Banke Bihari Mandir…" was still stored in the DB row). The
+  // fallback and any stale DB value are healed to the honest area name by
+  // realDistanceCopy() — the hotel is identified by Kailash Nagar instead.
+  const bgImageAlt = realDistanceCopy(
+    useContentValue("hero.background_alt", "RK Residency Vrindavan hotel in Kailash Nagar — golden-hour temple skyline")
+  );
   // Owner rule (Dec 2026): the DB badge row still stores "On the banks of the
   // Yamuna" — realDistanceCopy() swaps it for the honest temple-anchored badge
   // at render time (source rows are fixed by scripts/sync-real-claims-content.ts).

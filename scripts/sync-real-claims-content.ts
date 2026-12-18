@@ -1,6 +1,6 @@
 /**
  * sync-real-claims-content.ts — Dec 2026 SEO corrections from the owner
- * (v3):
+ * (v4):
  *   1. Title/description/hero repositioned: the old "A heritage-luxury
  *      residency …" line is replaced with the owner's VERBATIM string
  *      "A peaceful, family-friendly stay 1.6 km from ISKCON Vrindavan"
@@ -33,13 +33,32 @@
  *      "Manging Director" typo, heritage/Yamuna SEO keywords, and the
  *      SiteSettings meta_title ("Heritage Luxury Stay in Vrindavan") /
  *      site_tagline ("Luxury Stay in Vrindavan").
+ *   8. (v4, Dec 2026 owner report) Trust-gap round 2:
+ *      - hero.background_alt no longer carries "…near Banke Bihari Mandir…"
+ *        (alt text = "RK Residency Vrindavan hotel in Kailash Nagar …").
+ *      - "Shailedra" → "Shailendra" in about.closing_attribution and
+ *        about.team (owner spelling correction).
+ *      - Room tagline "Riverside devotional luxury" (imported from the old
+ *        listing; the hotel is NOT on the riverfront) → "Peaceful,
+ *        family-friendly comfort" on every Room row that carries it.
+ *      - RATE FLOOR (owner: tariff starts ₹1,500): Room.basePrice and the
+ *        active RatePlan double/single rates are raised to a ₹1,500 floor so
+ *        the advertised "From ₹1,250" can never undercut what the booking
+ *        engine actually charges. Adjust per-room rates in Admin → Rooms /
+ *        Booking Engine if any category differs.
+ *      - The "Stay 3, Pay 2 — Pilgrim Saver" offer (badge "Year-round") had
+ *        the seed stub date 2026-12-31, so its card showed "13 days left"
+ *        next to a "Year-round" badge. The stub date becomes the 2099
+ *        "no real end date" placeholder (convention:
+ *        src/lib/offer-validity.ts) → the card shows "Year-round".
  *
  * WHY: SiteContent rows OVERRIDE the code fallbacks at runtime. Without this
  * sync the public site keeps showing the old copy after hydration even
  * though the server HTML is correct.
  *
- * SAFE BY DESIGN: only the keys listed below are touched (update-in-place).
- * Nothing is deleted, no other row is modified. Idempotent — safe to re-run.
+ * SAFE BY DESIGN: only the keys listed below are touched (update-in-place),
+ * plus the narrowly-guarded Room/RatePlan/Offer data fixes above. Nothing is
+ * deleted, no other row is modified. Idempotent — safe to re-run.
  *
  * RUN (owner, against production):
  *   DATABASE_URL="postgresql://…" bun run scripts/sync-real-claims-content.ts
@@ -120,11 +139,17 @@ function patchFaq(raw: string | null): string {
   );
 }
 
-/** about.team — "Manging Director" typo → "Managing Director". */
+/** about.team — "Manging Director" typo → "Managing Director", and the
+ *  owner's spelling correction "Shailedra" → "Shailendra" (name/bio). */
 function patchTeam(raw: string | null): string {
   const items = JSON.parse(raw || "[]") as { name?: string; role?: string; bio?: string }[];
   return JSON.stringify(
-    items.map((e) => ({ ...e, role: e.role?.replace("Manging", "Managing") ?? e.role }))
+    items.map((e) => ({
+      ...e,
+      name: e.name?.replace(/\bShailedra\b/g, "Shailendra") ?? e.name,
+      role: e.role?.replace("Manging", "Managing").replace(/\bShailedra\b/g, "Shailendra") ?? e.role,
+      bio: e.bio?.replace(/\bShailedra\b/g, "Shailendra") ?? e.bio,
+    }))
   );
 }
 
@@ -199,6 +224,11 @@ const UPDATES: Record<string, UpdateValue> = {
   // Owner: "on the Yamuna" hatao — the hotel is in Kailash Nagar, not on the
   // riverfront; the badge now names the temples it is actually near.
   "hero.location_badge": "Vrindavan · Near Prem Mandir & ISKCON",
+  // (v4) Owner: hero image alt mein "near Banke Bihari Mandir" bach gaya tha —
+  // alt text carries NO proximity claim; area name instead. Render-time guard:
+  // copy-normalize heals the old phrase too.
+  "hero.background_alt":
+    "RK Residency Vrindavan hotel in Kailash Nagar — golden-hour temple skyline",
   // Owner: 4.9 / 1,240+ hata do, Google ka ASLI rating + review count dikhao
   // (Google review summary Dec 2026: 4.8 — 974 reviews).
   "hero.rating_text": "4.8 · 974 reviews on Google",
@@ -223,6 +253,10 @@ const UPDATES: Record<string, UpdateValue> = {
   "about.title_line2": "holy Vrindavan",
   // "Heritage luxury room" alt text → plain, honest description.
   "about.image_alt": "Clean, family-friendly room at RK Residency Vrindavan",
+  // (v4) Owner spelling correction: closing attribution heals any stored
+  // "Shailedra" → "Shailendra"; missing row is created with the correct form.
+  "about.closing_attribution": (current) =>
+    (current || "— Shailendra Singh, Founder").replace(/\bShailedra\b/g, "Shailendra"),
   // Dead rows but they carried "Trusted by Thousands" / "from 42 countries"
   // — replaced with honest copy in case the card is ever re-enabled.
   "about.stat_card_title": "A peaceful family stay",
@@ -268,7 +302,7 @@ const SETTING_UPDATES: Record<string, { value: string; label: string; category: 
 };
 
 async function main() {
-  console.log("== sync-real-claims-content (v3): start ==");
+  console.log("== sync-real-claims-content (v4): start ==");
   let updated = 0;
   let created = 0;
 
@@ -315,6 +349,69 @@ async function main() {
       console.log(`+ created setting ${key}`);
       created++;
     }
+  }
+
+  // ── (v4) Room / RatePlan / Offer data fixes ──────────────────────────────
+  // 1. "Riverside devotional luxury" tagline (imported from the old listing;
+  //    the hotel is in Kailash Nagar, NOT on the riverfront). Narrow guard:
+  //    only rows that still carry the exact old tagline are touched.
+  const taglineFix = await db.room.updateMany({
+    where: { tagline: "Riverside devotional luxury" },
+    data: { tagline: "Peaceful, family-friendly comfort" },
+  });
+  if (taglineFix.count) {
+    console.log(`✓ room tagline fixed on ${taglineFix.count} room(s)`);
+    updated++;
+  } else {
+    console.log("= room tagline already clean");
+  }
+
+  // 2. RATE FLOOR (owner: tariff starts ₹1,500 — the advertised "From
+  //    ₹1,250" undercut what booking actually charged → guest mismatch).
+  const ROOM_RATE_FLOOR = 1500;
+  const roomPriceFix = await db.room.updateMany({
+    where: { basePrice: { lt: ROOM_RATE_FLOOR } },
+    data: { basePrice: ROOM_RATE_FLOOR },
+  });
+  if (roomPriceFix.count) {
+    console.log(`✓ room basePrice raised to ₹${ROOM_RATE_FLOOR} floor on ${roomPriceFix.count} room(s)`);
+    updated++;
+  } else {
+    console.log(`= room basePrice already ≥ ₹${ROOM_RATE_FLOOR}`);
+  }
+
+  // 3. Active rate plans below the floor — the booking engine charges THESE,
+  //    so a ₹1,250 plan would still sell below the advertised tariff.
+  //    priceSingle is only touched when it is a real (>0), sub-floor rate.
+  const plansBelowFloor = await db.ratePlan.findMany({
+    where: { isActive: true, OR: [{ pricePerNight: { lt: ROOM_RATE_FLOOR } }, { priceSingle: { gt: 0, lt: ROOM_RATE_FLOOR } }] },
+  });
+  for (const p of plansBelowFloor) {
+    const data: { pricePerNight?: number; priceSingle?: number } = {};
+    if (p.pricePerNight < ROOM_RATE_FLOOR) data.pricePerNight = ROOM_RATE_FLOOR;
+    if (p.priceSingle != null && p.priceSingle > 0 && p.priceSingle < ROOM_RATE_FLOOR) {
+      data.priceSingle = ROOM_RATE_FLOOR;
+    }
+    await db.ratePlan.update({ where: { id: p.id }, data });
+    console.log(`✓ rate plan "${p.code || p.name}" (${p.id}) raised to ₹${ROOM_RATE_FLOOR} floor`);
+    updated++;
+  }
+  if (!plansBelowFloor.length) console.log(`= rate plans already ≥ ₹${ROOM_RATE_FLOOR}`);
+
+  // 4. "Stay 3, Pay 2 — Pilgrim Saver" is a STANDING year-round offer
+  //    (badge "Year-round"). The seed stub date 2026-12-31 made its card
+  //    show "13 days left" next to that badge — the exact contradiction the
+  //    owner flagged. Stub date → the 2099 "no real end date" placeholder.
+  //    Narrow guard: only this slug, only while it still carries the stub.
+  const pilgrimOffer = await db.offer.findFirst({
+    where: { slug: "stay-3-pay-2-pilgrim", badge: "Year-round", validUntil: { lt: new Date("2099-01-01") } },
+  });
+  if (pilgrimOffer) {
+    await db.offer.update({ where: { id: pilgrimOffer.id }, data: { validUntil: new Date("2099-12-31") } });
+    console.log(`✓ offer "stay-3-pay-2-pilgrim" set to true Year-round (2099 placeholder)`);
+    updated++;
+  } else {
+    console.log("= pilgrim-saver offer already year-round or absent");
   }
 
   console.log(`== done: ${updated} updated, ${created} created ==`);

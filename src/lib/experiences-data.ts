@@ -87,7 +87,7 @@ export const EXPERIENCES: Experience[] = [
     description:
       "A white-marble wonder built by Jagadguru Kripalu Maharaj in 2012, Prem Mandir is one of Vrindavan's most photographed temples.",
     longDescription:
-      "Prem Mandir, meaning 'Temple of Divine Love', was inaugurated in 2012 by Jagadguru Kripalu Maharaj. Built entirely of Italian Carrara marble over 12 years at a cost of ₹150 crore, the temple is an architectural marvel — its walls are carved with scenes from Krishna's leelas (divine pastimes), and the 84-km parikrama path surrounding it tells the story of the Braj yatra. By day, the intricate carvings and 25-acre gardens are the attraction; by night, the temple transforms into a multi-coloured light spectacle that draws thousands. Our Prem Mandir View Rooms offer a private balcony vantage — the show is best watched without the crowds below.",
+      "Prem Mandir, meaning 'Temple of Divine Love', was inaugurated in 2012 by Jagadguru Kripalu Maharaj. Built entirely of Italian Carrara marble over 12 years at a cost of ₹150 crore, the temple is an architectural marvel — its walls are carved with scenes from Krishna's leelas (divine pastimes), and the 84-km parikrama path surrounding it tells the story of the Braj yatra. By day, the intricate carvings and 25-acre gardens are the attraction; by night, the temple transforms into a multi-coloured light spectacle that draws thousands. RK Residency is a short drive away — ask our front desk to time your evening visit around the 7:30 PM illumination.",
     highlights: [
       "Built 2012 by Jagadguru Kripalu Maharaj — 12-year construction",
       "Italian Carrara marble throughout, with carved Krishna leelas",

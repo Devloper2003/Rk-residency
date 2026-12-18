@@ -70,11 +70,26 @@ export function WeatherWidget() {
   useEffect(() => {
     let cancelled = false;
     // AbortSignal: on a stalled network the fetch used to hang forever and the
-    // pill stayed on "Loading weather…" permanently. Now it falls back to the
-    // seasonal estimate after 8s, and non-OK responses throw to the catch.
+    // pill stayed on "Loading weather…" permanently. Two fixes (owner report
+    // Dec 2026: "Loading weather…" still visible):
+    //   1. AbortSignal.timeout(8s) — but guarded, because on older engines
+    //      AbortSignal.timeout is undefined and calling it would THROW
+    //      synchronously inside the effect, before the promise chain (and its
+    //      .catch) even exists → loading stayed true forever.
+    //   2. While loading the widget renders NOTHING (no "Loading weather…"
+    //      pill at all). The pill appears only once real data (or the
+    //      seasonal fallback) is ready.
+    const init: RequestInit = {};
+    try {
+      if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
+        init.signal = AbortSignal.timeout(8000);
+      }
+    } catch {
+      /* older engine — fetch without an abort signal */
+    }
     fetch(
       "https://api.open-meteo.com/v1/forecast?latitude=27.5756&longitude=77.7100&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m&timezone=Asia%2FKolkata",
-      { signal: AbortSignal.timeout(8000) }
+      init
     )
       .then((r) => {
         if (!r.ok) throw new Error(`weather http ${r.status}`);
@@ -104,13 +119,10 @@ export function WeatherWidget() {
     return () => { cancelled = true; };
   }, []);
 
+  // While loading render NOTHING — a permanently-visible "Loading weather…"
+  // pill is worse than a briefly-absent pill (owner rule, Dec 2026).
   if (loading || !weather) {
-    return (
-      <div className="flex items-center gap-2 rounded-full border border-ivory/20 bg-ivory/5 px-4 py-2 backdrop-blur-sm">
-        <div className="h-4 w-4 animate-pulse rounded-full bg-ivory/30" />
-        <span className="font-display text-xs text-ivory/60">Loading weather…</span>
-      </div>
-    );
+    return null;
   }
 
   const meta = WEATHER_CODES[weather.weatherCode] || { desc: "Clear", icon: "sun" };
