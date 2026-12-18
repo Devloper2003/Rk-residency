@@ -13,6 +13,11 @@
  *   "0 5 1 * *"   → /api/cron/monthly-drafts  (1st of month 05:00 UTC)
  *   "40 3 * * *"  → /api/cron/blog-autopilot  (daily 03:40 UTC = 09:10 IST)
  *
+ *   every-3-min   → /api/cron/db-keepalive    (pings SELECT 1 so the Neon
+ *                 free-tier compute never auto-suspends and the Hyperdrive
+ *                 origin pool stays warm; Neon sleep + Hyperdrive is the
+ *                 cause of the random rooms/blog/offers 500s).
+ *
  * How the invocation works:
  *   The scheduled handler calls the same endpoints Vercel Cron used to call,
  *   including the `Authorization: Bearer <CRON_SECRET>` header that
@@ -89,6 +94,7 @@ const CRON_ROUTES: Record<string, string> = {
   "30 2 * * *": "/api/cron/daily-ops",
   "0 5 1 * *": "/api/cron/monthly-drafts",
   "40 3 * * *": "/api/cron/blog-autopilot",
+  "*/3 * * * *": "/api/cron/db-keepalive",
 };
 
 async function runCronRoute(env: CronWorkerEnv, cron: string): Promise<void> {

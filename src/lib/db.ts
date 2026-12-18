@@ -31,13 +31,28 @@ import { getCloudflareContext } from '@opennextjs/cloudflare'
  * `db` is a Proxy that resolves every property access against the current
  * burst's client, so no call site had to change (81 files use it).
  *
- * Pool tuning: tiny pool (max 2), 10 s connect timeout (fail fast instead of
- * hanging a whole render), 15 s idle timeout (Neon's pooler closes idle
+ * Pool tuning: tiny pool (max 1), 3.5 s connect timeout (fail fast instead of
+ * hanging a whole render), 60 s idle timeout (Neon's pooler closes idle
  * connections anyway).
+ *
+ * COLD-START note: Neon free tier suspends the compute after ~5 min idle and
+ * Hyperdrive cannot wake a suspended origin in time — the first connect after
+ * a quiet period then exceeds even the 3.5 s budget and the request fails.
+ * /api/cron/db-keepalive (fired every 3 min by a cron trigger in
+ * wrangler.jsonc) pings SELECT 1 so Neon never sleeps and the Hyperdrive
+ * origin pool stays warm.
  */
 
+/** Which connection path the current pool uses — reported by /api/cron/db-keepalive. */
+let lastDbSource: 'hyperdrive' | 'direct' = 'direct'
+export function getDbSource(): 'hyperdrive' | 'direct' {
+  return lastDbSource
+}
+
 function makeClient(): PrismaClient {
-  const connectionString = hyperdriveUrl() ?? (process.env.DATABASE_URL || '')
+  const hd = hyperdriveUrl()
+  const connectionString = hd ?? (process.env.DATABASE_URL || '')
+  lastDbSource = hd ? 'hyperdrive' : 'direct'
   // Explicit Pool instead of config: pg.Pool emits a Node-style 'error' event
   // whenever an idle/background client dies (socket closed by Hyperdrive or
   // Neon, failed connect, etc.). Without a listener, workerd treats it as an
