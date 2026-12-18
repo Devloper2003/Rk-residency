@@ -6,6 +6,7 @@ import { PageShell } from "../PageShell";
 import { Reveal, Lotus, PeacockFeather, CountUp, SectionDivider } from "../Motifs";
 import { useContentValue, parseJsonArray } from "@/lib/site-content";
 import { BUSINESS } from "@/lib/site.config";
+import { realDistanceCopy, healStatsRow } from "@/lib/copy-normalize";
 
 const VALUES = [
   { icon: HandHeart, title: "Atithi Devo Bhava", body: "A guest is a visiting deity. Every interaction — from check-in to turn-down — is conducted as a small act of devotion. We do not have 'customers'. We have guests." },
@@ -31,8 +32,10 @@ const TEAM = [
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = { HandHeart, Sparkles, Heart, Award, Users, Quote };
 
 export function AboutPage({ roomsTotal }: { roomsTotal?: number }) {
-  const titleLine1 = useContentValue("about.title_line1", "A peaceful stay in");
-  const titleLine2 = useContentValue("about.title_line2", "holy Vrindavan");
+  // /about H1 keyword lines — DB rows heal through realDistanceCopy (the
+  // stored "A heritage hotel in" row becomes "A peaceful stay in").
+  const titleLine1 = realDistanceCopy(useContentValue("about.title_line1", "A peaceful stay in"));
+  const titleLine2 = realDistanceCopy(useContentValue("about.title_line2", "holy Vrindavan"));
   const image = useContentValue("about.image", "/uploads/rk-residency-vrindavan-heritage-room.webp");
   const imageAlt = useContentValue("about.image_alt", "A Peaceful Retreat in the Heart of Vrindavan");
   const imageCaptionLabel = useContentValue("about.image_caption_label", "Heart of Vrindavan");
@@ -52,8 +55,11 @@ export function AboutPage({ roomsTotal }: { roomsTotal?: number }) {
     ...(roomsTotal ? [{ value: String(roomsTotal), suffix: "", label: "Rooms, suites & villas" }] : []),
   ];
   // Empty DB value must NOT wipe the row (parseJsonArray returns [] for "[]").
+  // healStatsRow: fabricated counters in the DB row (48,000+/35/"4 Temples
+  // within 1 km"/"42 countries") → whole row discarded, verifiable fallback
+  // renders instead (owner rule: numbers hatao ya sach karo).
   const parsedStats = parseJsonArray<{ value: string; suffix: string; label: string }>(useContentValue("about.stats", "[]"), statFallback);
-  const stats = parsedStats.length > 0 ? parsedStats : statFallback;
+  const stats = healStatsRow(parsedStats, statFallback);
   return (
     <PageShell
       title={`${titleLine1} ${titleLine2}`}

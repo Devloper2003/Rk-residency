@@ -6,6 +6,7 @@ import { Lotus, PeacockFeather, CountUp, Reveal, SectionDivider } from "./Motifs
 
 import { useContentValue, parseJsonArray } from "@/lib/site-content";
 import { BUSINESS } from "@/lib/site.config";
+import { realDistanceCopy, healStatsRow } from "@/lib/copy-normalize";
 
 // Stats are derived from site.config (single source of truth) — the walk
 // time to Banke Bihari comes from BUSINESS.distances, the years counter from
@@ -19,8 +20,10 @@ export function About({ roomsTotal }: { roomsTotal?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const label = useContentValue("about.label", "Our Story");
-  const titleLine1 = useContentValue("about.title_line1", "A divine on the");
-  const titleLine2 = useContentValue("about.title_line2", "Braj bhoomi");
+  // /about H1 keyword lines — DB rows heal through realDistanceCopy (the
+  // stored "A heritage hotel in" row becomes "A peaceful stay in").
+  const titleLine1 = realDistanceCopy(useContentValue("about.title_line1", "A peaceful stay in"));
+  const titleLine2 = realDistanceCopy(useContentValue("about.title_line2", "holy Vrindavan"));
   const bodyP1 = useContentValue("about.body_p1", "");
   const bodyP2 = useContentValue("about.body_p2", "");
   const founderQuote = useContentValue("about.founder_quote", "");
@@ -48,7 +51,11 @@ export function About({ roomsTotal }: { roomsTotal?: number }) {
   // ("Cannot read properties of undefined (reading 'toLocaleString')").
   // Normalize BOTH shapes: strip thousands separators, coerce to a finite
   // number, and never let a bad row take the page down.
-  const aboutStats = (parsedStats.length > 0 ? parsedStats : stats).map((raw) => {
+  // ⚠️ healStatsRow — the DB row still carries the fabricated counters
+  // (35 rooms, "48,000+ devotee guests", "4 Temples within 1 km"); when any
+  // of them is present the row is discarded wholesale and these verifiable
+  // stats render instead (owner rule: numbers hatao ya sach karo).
+  const aboutStats = healStatsRow(parsedStats, stats).map((raw) => {
     const s = raw as { end?: unknown; value?: unknown; suffix?: unknown; label?: unknown };
     const numeric = Number(String(s.end ?? s.value ?? "").replace(/,/g, "").trim());
     return {

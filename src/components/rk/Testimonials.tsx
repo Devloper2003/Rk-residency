@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { useContentValue } from "@/lib/site-content";
+import { realDistanceCopy } from "@/lib/copy-normalize";
 import { motion } from "framer-motion";
 import { Star, BadgeCheck, Quote, ExternalLink, ChevronDown, X } from "lucide-react";
 import { Reveal, Lotus, SectionDivider } from "./Motifs";
@@ -265,7 +266,9 @@ export function Testimonials({
   const tTitle = useContentValue("testimonials.title", "Voices from our Braj family");
   // Aggregate rating shown ONLY when the owner sets a verifiable value
   // backed by a real review profile link (BUSINESS.reviews). Empty = hidden;
-  const tRating = useContentValue("testimonials.aggregate_rating", "");
+  // a stored fabricated "4.9" DB row heals to the REAL Google aggregate
+  // (BUSINESS.rating) at render time — owner rule: hero 4.9 bhi 4.8 se match.
+  const tRating = realDistanceCopy(useContentValue("testimonials.aggregate_rating", ""));
   // OWNER RULE (Oct 2026): only REAL Google reviews are shown. Database rows
   // qualify solely when their source is GOOGLE (owner curates real Google
   // reviews in Admin → Reviews); seeded/demo DIRECT entries never render.

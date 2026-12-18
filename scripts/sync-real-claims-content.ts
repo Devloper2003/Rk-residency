@@ -217,6 +217,10 @@ const UPDATES: Record<string, UpdateValue> = {
   "about.body_p1": ABOUT_BODY_P1,
   // "Heritage, never templated" + "Spiritual luxury" → new positioning.
   "about.values": ABOUT_VALUES,
+  // /about H1 keyword lines — DB row says "A heritage hotel in"; render-time
+  // realDistanceCopy heals it, and this row update fixes it at the source.
+  "about.title_line1": "A peaceful stay in",
+  "about.title_line2": "holy Vrindavan",
   // "Heritage luxury room" alt text → plain, honest description.
   "about.image_alt": "Clean, family-friendly room at RK Residency Vrindavan",
   // Dead rows but they carried "Trusted by Thousands" / "from 42 countries"

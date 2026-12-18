@@ -96,5 +96,73 @@ check(
   "Most important bathing ghat on the Yamuna in Vrindavan"
 );
 
+// 7. H1 rows: poetic DB override → keyword H1 matching the page title.
+check(
+  "hero.headline_line1 poetic row → keyword line",
+  "Where the spirit of Braj",
+  "Hotel Near Prem Mandir & ISKCON,"
+);
+check(
+  "hero.headline_line2 poetic row → 'Vrindavan'",
+  "finds its rest",
+  "Vrindavan"
+);
+// 7a. The poetic line AS THE TAGLINE (h2) must keep rendering untouched.
+check(
+  "hero.tagline poetic line untouched (exact-match anchors only)",
+  "Where the spirit of Braj finds its rest",
+  "Where the spirit of Braj finds its rest"
+);
+
+// 8. /about H1 row heal.
+check(
+  "about.title_line1 'A heritage hotel in' → 'A peaceful stay in'",
+  "A heritage hotel in",
+  "A peaceful stay in"
+);
+
+// 9. Testimonials aggregate badge heal.
+check(
+  "testimonials.aggregate_rating '4.9' → BUSINESS.rating.value",
+  "4.9",
+  BUSINESS.rating.value
+);
+
+// 10. healStatsRow — fabricated DB row discarded, verifiable fallback wins.
+import { healStatsRow } from "../src/lib/copy-normalize";
+const fabricatedRow = JSON.parse(
+  JSON.stringify([
+    { end: 2, suffix: "", label: "Years of Braj hospitality" },
+    { end: 35, suffix: "", label: "Rooms, suites" },
+    { end: 48000, suffix: "+", label: "Devotee guests hosted" },
+    { end: 6, suffix: "", label: "4 Temples within 1 km" },
+  ])
+);
+const verifiableFallback = [
+  { end: 2, suffix: "", label: "Years of Braj hospitality" },
+  { end: 22, suffix: "", label: "Rooms & suites" },
+];
+const healed = healStatsRow(fabricatedRow, verifiableFallback);
+if (healed === verifiableFallback && healed[1].end === 22) {
+  pass++;
+  console.log("PASS  fabricated about.stats row → verifiable fallback");
+} else {
+  fail++;
+  console.log("FAIL  fabricated about.stats row not discarded");
+}
+const canonicalRow = JSON.parse(JSON.stringify([
+  { value: "2", suffix: " yrs", label: "Welcoming guests" },
+  { value: "22", suffix: "", label: "Rooms & suites" },
+  { value: "4.8", suffix: " ★", label: "Google rating" },
+  { value: "974", suffix: "", label: "Google reviews" },
+]));
+if (healStatsRow(canonicalRow, verifiableFallback) === canonicalRow) {
+  pass++;
+  console.log("PASS  cleaned canonical stats row passes through untouched");
+} else {
+  fail++;
+  console.log("FAIL  canonical stats row wrongly discarded");
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail > 0 ? 1 : 0);

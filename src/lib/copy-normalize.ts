@@ -39,6 +39,31 @@ export const HERO_LOCATION_BADGE = "Vrindavan · Near Prem Mandir & ISKCON";
 
 const RULES: [RegExp, string][] = [
   [
+    // hero.headline_line1 DB row still holds the poetic line → the keyword H1
+    // that matches the page title (owner rule: hero H1 = title). EXACT match
+    // only — the longer poetic hero.tagline ("Where the spirit of Braj finds
+    // its rest") must keep rendering as the h2.
+    /^Where the spirit of Braj$/i,
+    "Hotel Near Prem Mandir & ISKCON,",
+  ],
+  [
+    // hero.headline_line2 DB row → completes the keyword H1.
+    /^finds its rest\.?$/i,
+    "Vrindavan",
+  ],
+  [
+    // about.title_line1 DB row ("A heritage hotel in") → de-heritaged form
+    // matching the seeds/fallbacks on /about.
+    /^A heritage hotel in$/i,
+    "A peaceful stay in",
+  ],
+  [
+    // testimonials.aggregate_rating DB row ("4.9") → the REAL Google
+    // aggregate, so the badge never contradicts hero rating/JSON-LD.
+    /^4\.9\.?$/,
+    BUSINESS.rating.value,
+  ],
+  [
     // Admin → Content DB row still holds the old positioning ("A heritage-
     // luxury residency minutes/steps from …"). Replaced WHOLESALE with the
     // owner's exact line — no fragment of the old positioning survives.
@@ -87,4 +112,21 @@ export function realDistanceCopy(text: string | null | undefined): string {
   let out = text || "";
   for (const [re, fix] of RULES) out = out.replace(re, fix);
   return out;
+}
+
+/**
+ * healStatsRow — the DB about.stats row still carries the fabricated counters
+ * (35 rooms, "48,000+ devotee guests", "4 Temples within 1 km"). If the stored
+ * row contains ANY of them, discard it wholesale and render the component's
+ * verifiable stats instead (years from establishedYear, rooms from the live
+ * Room.totalCount inventory, walk time from site.config). A cleaned DB row
+ * (written by scripts/sync-real-claims-content.ts) passes through untouched,
+ * so owner-curated real stats keep working.
+ */
+export function healStatsRow<T>(dbStats: T[], fallback: T[]): T[] {
+  const fabricated = /48,?000|temples within|42 countries|trusted by thousands/i;
+  for (const entry of dbStats) {
+    if (fabricated.test(JSON.stringify(entry))) return fallback;
+  }
+  return dbStats.length > 0 ? dbStats : fallback;
 }

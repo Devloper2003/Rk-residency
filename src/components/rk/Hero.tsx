@@ -26,9 +26,11 @@ export function Hero({ onBookClick }: { onBookClick: () => void }) {
   const locationBadge = realDistanceCopy(
     useContentValue("hero.location_badge", "Vrindavan · Near Prem Mandir & ISKCON")
   );
-  // SEO: the single <h1> on the homepage carries the primary keyword.
-  const headlineLine1 = useContentValue("hero.headline_line1", "Hotel Near Prem Mandir & ISKCON,");
-  const headlineLine2 = useContentValue("hero.headline_line2", "Vrindavan");
+  // SEO: the single <h1> on the homepage carries the primary keyword and
+  // MATCHES the page title. The DB rows still hold the poetic override —
+  // realDistanceCopy() heals them to the keyword lines at render time.
+  const headlineLine1 = realDistanceCopy(useContentValue("hero.headline_line1", "Hotel Near Prem Mandir & ISKCON,"));
+  const headlineLine2 = realDistanceCopy(useContentValue("hero.headline_line2", "Vrindavan"));
   // The old tagline is now a subheading (h2) below the keyword h1.
   const tagline = useContentValue("hero.tagline", "Where the spirit of Braj finds its rest");
   // Owner rule (Dec 2026, updated): the hero line is the owner's VERBATIM

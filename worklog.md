@@ -416,3 +416,11 @@ Stage Summary:
 - NEW scripts/test-copy-normalize.ts: 11 offline assertions — ALL PASS (DB heritage string → verbatim line; badge swap; rating swap; idempotency; tagline/minutes regression; "ghat on the Yamuna" NOT corrupted; BUSINESS.rating still 4.8/974).
 - tsc 0 errors; eslint clean on all 6 touched files. Push: this commit → main (repo now github.com/Devloper2003/Rk-residency).
 - Owner run STILL PENDING (source-of-truth DB fix, render guard sirf display-time hai): DATABASE_URL="postgresql://…" bun run scripts/sync-real-claims-content.ts ; admin editor + JSON-LD source rows tab tak old values dikhayenge, but public hero self-heals post-deploy.
+
+## 2026-12-18 (latest) — real-claims v3b: LIVE AUDIT → H1 + About stats + 4.9 badge self-heal (pushed)
+- Live curl audit post-da0f9b8: rendered hero subheadline ✓ "A peaceful, family-friendly stay 1.6 km from ISKCON Vrindavan", title ✓. PAR RENDERED issues bache the: (1) H1 = poetic "Where the spirit of Braj / finds its rest" (DB headline rows override), (2) About stats DB row (35/48,000+/"4 Temples within 1 km") RENDER ho raha tha, (3) Testimonials badge DB "4.9" rendered "…/ 5" ke saath.
+- copy-normalize: +4 EXACT-match rules (headline_line1 poetic → "Hotel Near Prem Mandir & ISKCON,", headline_line2 → "Vrindavan", about.title_line1 "A heritage hotel in" → "A peaceful stay in", aggregate_rating "4.9" → BUSINESS.rating.value) — exact anchors only, tagline poetic line untouched; + healStatsRow<T>(dbStats, fallback) — fabricated marker regex (48,?000|temples within|42 countries|trusted by thousands) → whole DB row discarded, verifiable fallback renders; canonical row untouched.
+- Components wrapped: Hero headlineLine1/2, About titleLine1/2 (fallback bhi "A divine on the"/"Braj bhoomi" nonsense → "A peaceful stay in"/"holy Vrindavan") + aboutStats via healStatsRow, AboutPage same, Testimonials tRating.
+- sync-real-claims-content.ts: about.title_line1/line2 rows added (v2 me miss the — owner run ke baad bhi "A heritage hotel in" dikhna).
+- test-copy-normalize.ts: 18/18 PASS (naye: H1 rows, tagline regression, about title, 4.9 badge, stats heal dono direction). tsc 0, eslint clean.
+- Known non-issue: RSC flight payload me RAW DB strings script-JSON me dikhte hain (rendered DOM clean hai) — owner DB run ke baad payload bhi clean.
