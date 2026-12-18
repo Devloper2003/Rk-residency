@@ -9,7 +9,7 @@ const contentItems = [
   { key: "hero.headline_line1", value: "Hotel Near Prem Mandir & ISKCON,", section: "hero", type: "text", label: "Headline line 1 (SEO: forms the page's single h1)" },
   { key: "hero.headline_line2", value: "Vrindavan", section: "hero", type: "text", label: "Headline line 2 (SEO: forms the page's single h1)" },
   { key: "hero.tagline", value: "Where the spirit of Braj finds its rest", section: "hero", type: "text", label: "Tagline (h2 subheading under the h1)" },
-  { key: "hero.subheadline", value: "A family-friendly, peaceful stay 2.2 km from Banke Bihari Mandir & 1.6 km from ISKCON Vrindavan. Calm, dignified comfort for pilgrims, devotee families and cultural travellers.", section: "hero", type: "textarea", label: "Sub-headline" },
+  { key: "hero.subheadline", value: "A peaceful, family-friendly stay 1.6 km from ISKCON Vrindavan", section: "hero", type: "textarea", label: "Sub-headline (owner-verbatim Dec 2026 — do not reword; figure mirrors BUSINESS.distances.iskcon)" },
   { key: "hero.cta_primary", value: "Check Availability", section: "hero", type: "text", label: "Primary CTA" },
   { key: "hero.cta_secondary", value: "Explore Rooms", section: "hero", type: "text", label: "Secondary CTA" },
   { key: "hero.rating_text", value: "4.8 · 974 reviews on Google", section: "hero", type: "text", label: "Rating text (REAL Google figures — keep in sync with site.config BUSINESS.rating)" },

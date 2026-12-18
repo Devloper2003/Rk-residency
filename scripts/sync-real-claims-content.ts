@@ -1,9 +1,11 @@
 /**
  * sync-real-claims-content.ts — Dec 2026 SEO corrections from the owner
- * (v2, extended scope):
- *   1. Title/description/hero repositioned: "heritage-luxury" →
- *      "family-friendly, peaceful stay"; "Heritage" and "on the Yamuna"
- *      removed from the site description.
+ * (v3):
+ *   1. Title/description/hero repositioned: the old "A heritage-luxury
+ *      residency …" line is replaced with the owner's VERBATIM string
+ *      "A peaceful, family-friendly stay 1.6 km from ISKCON Vrindavan"
+ *      (word order per owner; ISKCON figure = BUSINESS.distances.iskcon);
+ *      "Heritage" and "on the Yamuna" removed from the site description.
  *   2. Hero H1 MATCHES the page title: "Hotel Near Prem Mandir & ISKCON,
  *      Vrindavan" (was the poetic "Where the spirit of Braj / finds its rest"
  *      stored in DB). The poetic line moves to hero.tagline (h2). Hero slides
@@ -48,12 +50,13 @@ const db = new PrismaClient();
 
 /** Hero slider JSON — headline fields REMOVED so the keyword H1
  *  ("Hotel Near Prem Mandir & ISKCON, Vrindavan") stays stable while slides
- *  rotate; only images + subheadlines differ per slide. */
+ *  rotate; only images + subheadlines differ per slide. Slide 1 carries the
+ *  owner's verbatim hero line (v3). */
 const HERO_SLIDES = [
   {
     image: "/uploads/rk-residency-vrindavan-cinematic-golden-hour-temple-bokeh.webp",
     subheadline:
-      "A family-friendly, peaceful stay 2.2 km from Banke Bihari Mandir & 1.6 km from ISKCON Vrindavan. Calm, dignified comfort for pilgrims, devotee families and cultural travellers.",
+      "A peaceful, family-friendly stay 1.6 km from ISKCON Vrindavan",
   },
   {
     image: "/uploads/bc1472b2bdcf41a1.webp",
@@ -186,11 +189,13 @@ const UPDATES: Record<string, UpdateValue> = {
   "hero.headline_line2": "Vrindavan",
   // The poetic line becomes the h2 subheading (Hero renders hero.tagline).
   "hero.tagline": "Where the spirit of Braj finds its rest",
-  // Owner: hero me "heritage-luxury" ki jagah "family-friendly, peaceful stay".
-  // Stored with the REAL config figures (2.2 km Banke Bihari, 1.6 km ISKCON)
-  // so no display-time regex is needed.
+  // Owner (v3, verbatim — do not reword): "A peaceful, family-friendly stay
+  // 1.6 km from ISKCON Vrindavan". Figure mirrors BUSINESS.distances.iskcon
+  // (Google-Maps-measured, 1.6 km) — update both together if it ever changes.
+  // Render-time guard: copy-normalize HERO_SUBHEADLINE rewrites any leftover
+  // "A heritage-luxury residency …" row to this exact string.
   "hero.subheadline":
-    "A family-friendly, peaceful stay 2.2 km from Banke Bihari Mandir & 1.6 km from ISKCON Vrindavan. Calm, dignified comfort for pilgrims, devotee families and cultural travellers.",
+    "A peaceful, family-friendly stay 1.6 km from ISKCON Vrindavan",
   // Owner: "on the Yamuna" hatao — the hotel is in Kailash Nagar, not on the
   // riverfront; the badge now names the temples it is actually near.
   "hero.location_badge": "Vrindavan · Near Prem Mandir & ISKCON",
@@ -259,7 +264,7 @@ const SETTING_UPDATES: Record<string, { value: string; label: string; category: 
 };
 
 async function main() {
-  console.log("== sync-real-claims-content (v2): start ==");
+  console.log("== sync-real-claims-content (v3): start ==");
   let updated = 0;
   let created = 0;
 

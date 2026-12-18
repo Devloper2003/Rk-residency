@@ -8,9 +8,7 @@ import { Diya } from "./Motifs";
 import { WeatherWidget } from "./WeatherWidget";
 import { useContentValue, parseJsonArray } from "@/lib/site-content";
 import { BUSINESS } from "@/lib/site.config";
-import { realDistanceCopy } from "@/lib/copy-normalize";
-
-const D = BUSINESS.distances;
+import { realDistanceCopy, HERO_SUBHEADLINE } from "@/lib/copy-normalize";
 
 export function Hero({ onBookClick }: { onBookClick: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -22,32 +20,35 @@ export function Hero({ onBookClick }: { onBookClick: () => void }) {
 
   const bgImage = useContentValue("hero.background_image", "/uploads/rk-residency-vrindavan-hero.webp");
   const bgImageAlt = useContentValue("hero.background_alt", "RK Residency Vrindavan hotel near Banke Bihari Mandir — golden-hour temple skyline");
-  const locationBadge = useContentValue("hero.location_badge", "Vrindavan · Near Prem Mandir & ISKCON");
+  // Owner rule (Dec 2026): the DB badge row still stores "On the banks of the
+  // Yamuna" — realDistanceCopy() swaps it for the honest temple-anchored badge
+  // at render time (source rows are fixed by scripts/sync-real-claims-content.ts).
+  const locationBadge = realDistanceCopy(
+    useContentValue("hero.location_badge", "Vrindavan · Near Prem Mandir & ISKCON")
+  );
   // SEO: the single <h1> on the homepage carries the primary keyword.
   const headlineLine1 = useContentValue("hero.headline_line1", "Hotel Near Prem Mandir & ISKCON,");
   const headlineLine2 = useContentValue("hero.headline_line2", "Vrindavan");
   // The old tagline is now a subheading (h2) below the keyword h1.
   const tagline = useContentValue("hero.tagline", "Where the spirit of Braj finds its rest");
-  // Owner rule (Dec 2026): no "heritage-luxury" positioning — the hero sells
-  // a family-friendly, peaceful stay. The default states the REAL
-  // Google-Maps figures from site.config, and realDistanceCopy() rewrites
-  // the same claim if it is stored in the Admin → Content DB row.
+  // Owner rule (Dec 2026, updated): the hero line is the owner's VERBATIM
+  // string — "A peaceful, family-friendly stay 1.6 km from ISKCON Vrindavan"
+  // (figure from site.config BUSINESS.distances.iskcon). No "heritage-luxury"
+  // positioning; the old DB-stored "A heritage-luxury residency …" variant is
+  // rewritten WHOLESALE to this exact line by realDistanceCopy().
   const subheadline = realDistanceCopy(
-    useContentValue(
-      "hero.subheadline",
-      `A family-friendly, peaceful stay ${D.bankeBihari.km} km from Banke Bihari Mandir & ${D.iskcon.km} km from ISKCON Vrindavan. Calm, dignified comfort for pilgrims, devotee families and cultural travellers.`
-    )
+    useContentValue("hero.subheadline", HERO_SUBHEADLINE)
   );
   const ctaPrimary = useContentValue("hero.cta_primary", "Check Availability");
   const ctaSecondary = useContentValue("hero.cta_secondary", "Explore Rooms");
-  // Rating line (e.g. "4.8 · 974 reviews on Google") — shows ONLY real,
-  // verifiable Google Business Profile figures (site.config BUSINESS.rating,
-  // mirrored in the Admin → Content DB row). The old unsourced "4.9 · 1,240+
-  // verified stays" claim was removed; the DB value is now the REAL Google
-  // aggregate read off the listing (Dec 2026). It is never invented, and it
-  // is not emitted in JSON-LD schema from here (that comes from
-  // BUSINESS.rating via hotelJsonLd).
-  const ratingText = useContentValue("hero.rating_text", "");
+  // Rating line — shows ONLY real, verifiable Google Business Profile figures
+  // (site.config BUSINESS.rating, mirrored in the Admin → Content DB row).
+  // Owner rule (Dec 2026): hero ka 4.9 bhi 4.8 se match ho — the old
+  // fabricated "4.9 · 1,240+ verified stays" DB row is normalized at render
+  // time to the REAL Google aggregate (4.8 · 974) so every rating on the site
+  // shows the same true figures. Never invented, and not emitted in JSON-LD
+  // from here (that comes from BUSINESS.rating via hotelJsonLd).
+  const ratingText = realDistanceCopy(useContentValue("hero.rating_text", ""));
   // "Featured on Google" links to the owner's real Google listing from
   // site.config so the trust claim carries a verifiable source. TripAdvisor is
   // NOT claimed until the owner supplies a real TripAdvisor listing URL.

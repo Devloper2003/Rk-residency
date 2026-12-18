@@ -10,10 +10,14 @@
  *   source of truth already used by the homepage "Distances from RK
  *   Residency" section).
  *
+ *   It also de-positions the removed heritage-luxury / on-the-Yamuna / 4.9
+ *   · 1,240+ claims still stored in DB rows (owner directive Dec 2026),
+ *   rewriting them to the verbatim owner-approved copy above.
+ *
  *   Like fixCopyTypos (room-display.ts), the DB keeps the original text;
  *   the site renders the corrected wording. The matching DB rows can be
  *   corrected at the source any time via
- *   scripts/fix-vague-distance-content.ts (needs DATABASE_URL).
+ *   scripts/sync-real-claims-content.ts (needs DATABASE_URL).
  */
 import { BUSINESS } from "./site.config";
 
@@ -23,7 +27,43 @@ const D = BUSINESS.distances;
 export const BANKE_BIHARI_DISTANCE = `${D.bankeBihari.km} km from Banke Bihari Mandir`;
 export const ISKCON_DISTANCE = `${D.iskcon.km} km from ISKCON Vrindavan`;
 
+/** Owner-dictated hero line (Dec 2026, VERBATIM — do not reword): replaces
+ *  every stored "A heritage-luxury residency …" variant at render time. The
+ *  ISKCON figure comes from BUSINESS.distances.iskcon (Google-Maps-measured,
+ *  currently 1.6 km). */
+export const HERO_SUBHEADLINE = `A peaceful, family-friendly stay ${D.iskcon.km} km from ISKCON Vrindavan`;
+
+/** Owner rule (Dec 2026): the hotel is in Kailash Nagar, not on the riverfront
+ *  — the stored "On the banks of the Yamuna" badge becomes this instead. */
+export const HERO_LOCATION_BADGE = "Vrindavan · Near Prem Mandir & ISKCON";
+
 const RULES: [RegExp, string][] = [
+  [
+    // Admin → Content DB row still holds the old positioning ("A heritage-
+    // luxury residency minutes/steps from …"). Replaced WHOLESALE with the
+    // owner's exact line — no fragment of the old positioning survives.
+    /^A heritage-luxury residency\b[\s\S]*$/i,
+    HERO_SUBHEADLINE,
+  ],
+  [
+    // hero.location_badge DB row stored "On the banks of the Yamuna" → the
+    // honest, temple-anchored badge. (Runs BEFORE the generic removal rule.)
+    /^On the banks of the Yamuna\.?$/i,
+    HERO_LOCATION_BADGE,
+  ],
+  [
+    // Any other positional "on the banks of the Yamuna" claim → removed.
+    // (Does not touch legitimate river copy like "ghat on the Yamuna".)
+    /\bOn the banks of the Yamuna\b\.?/gi,
+    "",
+  ],
+  [
+    // Fabricated hero rating line ("4.9 · 1,240+ verified stays") → the REAL
+    // Google Business Profile figures (BUSINESS.rating: 4.8 · 974), so the
+    // hero always matches the aggregate shown elsewhere on the site.
+    /\b4\.9\s*·\s*1,240\+.*$/i,
+    `${BUSINESS.rating.value} · ${BUSINESS.rating.count} reviews on Google`,
+  ],
   // Hero subheadline stored in Admin → Content ("…residency steps from
   // Banke Bihari Mandir & ISKCON Vrindavan…") and its older code-default
   // variant ("…minutes from…") both become the verified figures.
