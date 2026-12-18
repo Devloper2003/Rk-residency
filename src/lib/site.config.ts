@@ -122,7 +122,7 @@ export const BUSINESS = {
     "24-hour hot water",
     "Power backup",
     "Rooftop satvik dining",
-    "Wheelchair-accessible Heritage Wing",
+    "Elevator access",
   ],
 
   /**

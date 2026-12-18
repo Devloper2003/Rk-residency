@@ -7,8 +7,8 @@ import { absUrl, pageOpenGraph, pageTwitter } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 // ≤60 chars per the SEO spec (the longer wording, 63 chars, truncated in Google)
-const pageTitle = "About RK Residency | Heritage Hotel in Vrindavan";
-const pageDescription = "RK Residency honours the legacy of Late Shri Ravi Karan Singh, a Kargil War hero — a heartfelt heritage stay for every devotee in Vrindavan.";
+const pageTitle = "About RK Residency | Family-Friendly Hotel in Vrindavan";
+const pageDescription = "RK Residency honours the legacy of Late Shri Ravi Karan Singh, a Kargil War hero — a peaceful, family-friendly stay for every devotee in Vrindavan.";
 
 export const metadata: Metadata = {
   title: pageTitle,

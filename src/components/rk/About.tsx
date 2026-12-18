@@ -26,7 +26,7 @@ export function About({ roomsTotal }: { roomsTotal?: number }) {
   const founderQuote = useContentValue("about.founder_quote", "");
   const founderName = useContentValue("about.founder_name", "");
   const image = useContentValue("about.image", "/uploads/rk-residency-vrindavan-heritage-room.webp");
-  const imageAlt = useContentValue("about.image_alt", "Heritage room");
+  const imageAlt = useContentValue("about.image_alt", "Guest room");
   const imageCaptionLabel = useContentValue("about.image_caption_label", "Heart of Vrindavan");
   const imageCaptionSub = useContentValue("about.image_caption_sub", "Heart of Vrindavan");
   // Audit H2 — only VERIFIABLE stats: years (from establishedYear), rooms

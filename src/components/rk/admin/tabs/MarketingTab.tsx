@@ -51,8 +51,8 @@ const WA_TEMPLATES = [
 const SOCIAL_TEMPLATES = [
   { name: "Offer post", text: "✨ SPECIAL OFFER — RK Residency, Vrindavan\n\nIs month direct booking par best rates! Comfortable rooms, mandiron ke paas, sattvik breakfast ke saath.\n\n📞 Book: +91 9760814931\n🌐 https://www.rkresidencyvrindavan.in/rooms\n\n#Vrindavan #RKResidency #HotelDeals #BrajBhoomi" },
   { name: "Festival post", text: "🦚 Shri Vrindavan Dham mein utsav ka mahaul hai!\n\nIs festival season mein apke liye special stay packages. Radha Rani ke nagar mein apna aarambh karein RK Residency ke saath.\n\n🌐 Book now: https://www.rkresidencyvrindavan.in/rooms\n\n#Vrindavan #Janmashtami #Braj #HotelVrindavan" },
-  { name: "Room showcase", text: "🛏️ Apna perfect room chuniye!\n\nHeritage rooms, modern comfort — AC, hot water, room service aur mandiron se sirf kuch minute. Family rooms bhi available.\n\n📷 Photos aur booking: https://www.rkresidencyvrindavan.in/rooms\n\n#HotelRooms #VrindavanStay #RKResidency" },
-  { name: "Review highlight", text: "⭐ Aapke pyaar ne kaha — 4.6★ Google rating!\n\n\"Clean rooms, helpful staff, mandir ke bahut paas\" — RK Residency guests ki favourite choice.\n\nApna agla Vrindavan trip humare saath: https://www.rkresidencyvrindavan.in\n\n#GuestLove #VrindavanHotel #RKResidency" },
+  { name: "Room showcase", text: "🛏️ Apna perfect room chuniye!\n\nClean rooms, modern comfort — AC, hot water, room service aur mandiron se sirf kuch minute. Family rooms bhi available.\n\n📷 Photos aur booking: https://www.rkresidencyvrindavan.in/rooms\n\n#HotelRooms #VrindavanStay #RKResidency" },
+  { name: "Review highlight", text: "⭐ Aapke pyaar ne kaha — 4.8★ Google rating!\n\n\"Clean rooms, helpful staff, mandir ke bahut paas\" — RK Residency guests ki favourite choice.\n\nApna agla Vrindavan trip humare saath: https://www.rkresidencyvrindavan.in\n\n#GuestLove #VrindavanHotel #RKResidency" },
 ];
 
 const EMAIL_TEMPLATES = [

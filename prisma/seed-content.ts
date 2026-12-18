@@ -6,7 +6,7 @@ const contentItems = [
   // ===================== HERO =====================
   { key: "hero.background_image", value: "/images/hero-vrindavan.webp", section: "hero", type: "image", label: "Background image" },
   { key: "hero.location_badge", value: "Vrindavan · Near Prem Mandir & ISKCON", section: "hero", type: "text", label: "Location badge" },
-  { key: "hero.headline_line1", value: "Hotel Near Banke Bihari Mandir,", section: "hero", type: "text", label: "Headline line 1 (SEO: forms the page's single h1)" },
+  { key: "hero.headline_line1", value: "Hotel Near Prem Mandir & ISKCON,", section: "hero", type: "text", label: "Headline line 1 (SEO: forms the page's single h1)" },
   { key: "hero.headline_line2", value: "Vrindavan", section: "hero", type: "text", label: "Headline line 2 (SEO: forms the page's single h1)" },
   { key: "hero.tagline", value: "Where the spirit of Braj finds its rest", section: "hero", type: "text", label: "Tagline (h2 subheading under the h1)" },
   { key: "hero.subheadline", value: "A family-friendly, peaceful stay 2.2 km from Banke Bihari Mandir & 1.6 km from ISKCON Vrindavan. Calm, dignified comfort for pilgrims, devotee families and cultural travellers.", section: "hero", type: "textarea", label: "Sub-headline" },
@@ -27,17 +27,17 @@ const contentItems = [
 
   // ===================== ABOUT (homepage) =====================
   { key: "about.label", value: "Our Story", section: "about", type: "text", label: "Section label" },
-  { key: "about.title_line1", value: "A heritage hotel in", section: "about", type: "text", label: "Title line 1 (SEO: forms the /about h1)" },
+  { key: "about.title_line1", value: "A peaceful stay in", section: "about", type: "text", label: "Title line 1 (SEO: forms the /about h1)" },
   { key: "about.title_line2", value: "holy Vrindavan", section: "about", type: "text", label: "Title line 2 (SEO: forms the /about h1)" },
   { key: "about.image", value: "/images/heritage-room.webp", section: "about", type: "image", label: "Image" },
-  { key: "about.image_alt", value: "Heritage luxury room with jharokha window at RK Residency", section: "about", type: "text", label: "Image alt text" },
-  { key: "about.image_caption_label", value: "Heritage Wing · Est. 2024", section: "about", type: "text", label: "Image caption label" },
+  { key: "about.image_alt", value: "Clean, family-friendly room at RK Residency Vrindavan", section: "about", type: "text", label: "Image alt text" },
+  { key: "about.image_caption_label", value: "Heart of Vrindavan · Since 2024", section: "about", type: "text", label: "Image caption label" },
   { key: "about.image_caption_sub", value: "Hand-carved teak · Makrana marble", section: "about", type: "text", label: "Image caption subtext" },
   { key: "about.stat_card_label", value: "Since 2024", section: "about", type: "text", label: "Stat card label" },
-  { key: "about.stat_card_title", value: "Welcoming devotees", section: "about", type: "text", label: "Stat card title" },
-  { key: "about.stat_card_sub", value: "from 42 countries", section: "about", type: "text", label: "Stat card subtitle" },
-  { key: "about.body_p1", value: "RK Residency began as a small family guesthouse in 2014, when Shyam Khandelwal returned to his hometown of Vrindavan after two decades in hospitality abroad. The vision was simple: to offer visiting devotees a place that felt less like a hotel and more like a well-kept Braj home — where the morning begins with the sound of temple bells and the day ends with the scent of marigold.", section: "about", type: "textarea", label: "Body paragraph 1" },
-  { key: "about.body_p2", value: "Over the years we have grown to 22 rooms across three wings — the Heritage Wing with hand-carved teak jharokhas, the Garden Wing overlooking our private courtyard, and the Yamuna Suite with a private balcony overlooking the river. Every piece of furniture has been commissioned from local Braj artisans; every meal is cooked in our satvik kitchen; every member of our staff lives within walking distance of the property.", section: "about", type: "textarea", label: "Body paragraph 2" },
+  { key: "about.stat_card_title", value: "A peaceful family stay", section: "about", type: "text", label: "Stat card title" },
+  { key: "about.stat_card_sub", value: "in the heart of Vrindavan", section: "about", type: "text", label: "Stat card subtitle" },
+  { key: "about.body_p1", value: "RK Residency began as a small family guesthouse in 2024, when Shyam Khandelwal returned to his hometown of Vrindavan after two decades in hospitality abroad. The vision was simple: to offer visiting devotees a place that felt less like a hotel and more like a well-kept Braj home — where the morning begins with the sound of temple bells and the day ends with the scent of marigold.", section: "about", type: "textarea", label: "Body paragraph 1" },
+  { key: "about.body_p2", value: "Over the years we have grown to 22 rooms — clean, family-friendly rooms and suites in the Kailash Nagar area of Vrindavan, moments from the temple circuit. Every meal is cooked in our satvik kitchen; every member of our staff lives within walking distance of the property.", section: "about", type: "textarea", label: "Body paragraph 2" },
   { key: "about.founder_quote", value: "We do not run a hotel. We run a home that happens to welcome guests. The day we forget that is the day we should close our doors.", section: "about", type: "textarea", label: "Founder quote" },
   { key: "about.founder_name", value: "— Shyam Khandelwal, Founder", section: "about", type: "text", label: "Founder attribution" },
   { key: "about.cta_text", value: "Discover the Braj region", section: "about", type: "text", label: "CTA text" },
@@ -109,7 +109,7 @@ const contentItems = [
   { key: "gallery.subtitle", value: "Sunrise over the Yamuna, hand-embroidered canopies, marigold garlands at dawn. Moments from our home.", section: "gallery", type: "textarea", label: "Subtitle" },
   { key: "gallery.items", value: JSON.stringify([
     { src: "/images/hero-vrindavan.webp", alt: "Sunrise over Vrindavan temple skyline", caption: "Sunrise over the temple skyline", span: "lg" },
-    { src: "/images/heritage-room.webp", alt: "Heritage luxury room with jharokha window", caption: "Yamuna Suite — jharokha window", span: "sm" },
+    { src: "/images/heritage-room.webp", alt: "Family-friendly room with jharokha window", caption: "Room — jharokha window", span: "sm" },
     { src: "/images/yamuna-aarti.webp", alt: "Yamuna aarti at dusk", caption: "Yamuna aarti at Keshi Ghat", span: "sm" },
     { src: "/images/satvik-dining.webp", alt: "Satvik thali on brass plate", caption: "Braj Thali — rooftop dining", span: "sm" },
     { src: "https://images.unsplash.com/photo-1604608672516-f1b9b1d37076?auto=format&fit=crop&w=1400&q=80", alt: "Banke Bihari Mandir interior", caption: "Banke Bihari Mandir", span: "sm" },
@@ -147,7 +147,7 @@ const contentItems = [
     { category: "Festivals", q: "When is Janmashtami celebrated in Vrindavan?", a: "Janmashtami falls in August/September (Krishna Janmashtami). Vrindavan celebrates for 3 days — the main midnight celebration at Banke Bihari is once-in-a-lifetime. Book 3+ months in advance; we offer a special Janmashtami Package with temple passes and reserved seating." },
     { category: "Festivals", q: "What is Holi like in Vrindavan?", a: "Vrindavan Holi is world-famous — Phulen ki Holi (flower Holi) at Banke Bihari on the morning of Aanola Ekadashi, then rang (color) Holi the next day. We provide organic colors, white kurtas, and a private rooftop viewing spot. Book 2+ months in advance." },
     { category: "Festivals", q: "Are there other festivals worth visiting for?", a: "Yes — Radhashtami (September), Kartik Purnima (November), Sharad Purnima (October), and Gaura Purnima (March) are all major Braj festivals. Each has a unique character. Our festival calendar page has the full schedule." },
-    { category: "Facilities", q: "Do you have a swimming pool?", a: "No, we do not have a swimming pool — Braj tradition considers the Yamuna the sacred river for bathing, and our property is built as a heritage home rather than a resort. We do have a rooftop yoga pavilion and an ayurvedic massage room." },
+    { category: "Facilities", q: "Do you have a swimming pool?", a: "No, we do not have a swimming pool — Braj tradition considers the Yamuna the sacred river for bathing, and we wanted RK Residency to stay a calm, family-friendly hotel rather than a resort. We do have a rooftop yoga pavilion and an ayurvedic massage room." },
     { category: "Facilities", q: "Is parking available?", a: "Yes, complimentary covered parking for up to 12 cars. Two-wheelers also welcome. The property is in a no-traffic zone during aarti hours (5-7 AM and 6-8 PM); guests receive a pass for access." },
     { category: "Payments", q: "What payment methods do you accept?", a: "We accept all major credit/debit cards, UPI (Google Pay, PhonePe, Paytm), bank transfers, and cash. For international guests, we also accept PayPal. GST invoice provided on request." },
   ]), section: "faq", type: "json", label: "FAQ items (JSON)" },
@@ -181,12 +181,12 @@ const contentItems = [
   { key: "contact.geo_longitude", value: "77.7100", section: "contact", type: "text", label: "Longitude" },
   { key: "contact.whatsapp_prefill_text", value: "I would like to enquire about availability at RK Residency", section: "contact", type: "textarea", label: "WhatsApp default message text" },
   { key: "contact.nearby", value: JSON.stringify([
-    { name: "Banke Bihari Mandir", distance: "450 m", time: "6 min walk", time2: "6 min" },
-    { name: "ISKCON Vrindavan", distance: "1.2 km", time: "15 min walk", time2: "15 min" },
-    { name: "Prem Mandir", distance: "2 km", time: "25 min walk", time2: "25 min" },
-    { name: "Keshi Ghat (Yamuna)", distance: "650 m", time: "8 min walk", time2: "8 min" },
+    { name: "Banke Bihari Mandir", distance: "2.2 km", time: "25 min walk", time2: "8 min" },
+    { name: "ISKCON Vrindavan", distance: "1.6 km", time: "20 min walk", time2: "6 min" },
+    { name: "Prem Mandir", distance: "3.8 km", time: "27 min walk", time2: "12 min" },
+    { name: "Keshi Ghat (Yamuna)", distance: "2.6 km", time: "32 min walk", time2: "9 min" },
     { name: "Mathura Junction", distance: "12 km", time: "30 min drive", time2: "30 min" },
-    { name: "Agra Airport", distance: "65 km", time: "90 min drive", time2: "90 min" },
+    { name: "Agra Airport", distance: "63 km", time: "90 min drive", time2: "90 min" },
   ]), section: "contact", type: "json", label: "Nearby places (JSON)" },
 
   // ===================== FOOTER =====================
@@ -217,7 +217,7 @@ const contentItems = [
 const settings = [
   // ===== GENERAL =====
   { key: "site_name", value: "RK Residency", label: "Site name (used in browser title, footer, etc.)", category: "general" },
-  { key: "site_tagline", value: "Heritage Luxury Stay in Vrindavan", label: "Site tagline / subtitle", category: "general" },
+  { key: "site_tagline", value: "Family-friendly stay in Vrindavan", label: "Site tagline / subtitle", category: "general" },
   { key: "brand_name", value: "RK Residency", label: "Brand name (used in navbar, footer)", category: "general" },
   { key: "brand_tagline", value: "Vrindavan · Braj", label: "Brand tagline (under the logo)", category: "general" },
   { key: "logo_image_url", value: "", label: "Custom logo image URL (leave empty to use default SVG)", category: "general" },

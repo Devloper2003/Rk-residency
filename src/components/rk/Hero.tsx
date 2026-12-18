@@ -24,7 +24,7 @@ export function Hero({ onBookClick }: { onBookClick: () => void }) {
   const bgImageAlt = useContentValue("hero.background_alt", "RK Residency Vrindavan hotel near Banke Bihari Mandir — golden-hour temple skyline");
   const locationBadge = useContentValue("hero.location_badge", "Vrindavan · Near Prem Mandir & ISKCON");
   // SEO: the single <h1> on the homepage carries the primary keyword.
-  const headlineLine1 = useContentValue("hero.headline_line1", "Hotel Near Banke Bihari Mandir,");
+  const headlineLine1 = useContentValue("hero.headline_line1", "Hotel Near Prem Mandir & ISKCON,");
   const headlineLine2 = useContentValue("hero.headline_line2", "Vrindavan");
   // The old tagline is now a subheading (h2) below the keyword h1.
   const tagline = useContentValue("hero.tagline", "Where the spirit of Braj finds its rest");

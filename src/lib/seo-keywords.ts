@@ -72,13 +72,13 @@ export const DEFAULT_SEO_KEYWORDS: string[] = [
   "RK Residency Vrindavan",
   "hotels in Vrindavan",
   "hotel near ISKCON Vrindavan",
-  "heritage hotel Vrindavan",
+  "family friendly hotel Vrindavan",
   "budget hotel in Vrindavan",
   "rooms near Banke Bihari Mandir",
   "family hotel Vrindavan",
   "satvik food Vrindavan",
   "Vrindavan hotel booking",
-  "hotel near Yamuna Vrindavan",
+  "hotel near Prem Mandir Vrindavan",
   "best hotel in Vrindavan",
 ];
 

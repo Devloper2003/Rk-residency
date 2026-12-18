@@ -91,7 +91,7 @@ export const FAQS: FAQ[] = [
   {
     category: "Accessibility",
     q: "Is the property wheelchair accessible?",
-    a: "The Heritage Wing (ground floor) and the rooftop dining pavilion are wheelchair accessible via ramps. Two rooms (one in Banke Bihari Deluxe, one in Radha Rani Junior Suite) have roll-in showers. The Heritage Wing's upper floors are accessible by stairs only. Please mention accessibility needs at booking.",
+    a: "The property has an elevator and ground-floor rooms, so guests who prefer to avoid stairs can be accommodated comfortably. Please mention any accessibility needs at booking and we will assign the most suitable room for your stay.",
   },
   {
     category: "Accessibility",

@@ -23,7 +23,7 @@ const additionalContent = [
   { key: "dining.subtitle", value: "Our kitchen follows the strict satvik tradition of Braj — no onion, no garlic, no eggs.", section: "dining", type: "textarea", label: "Page subtitle" },
   // Gallery page
   { key: "gallery.title", value: "A glimpse of Braj", section: "gallery", type: "text", label: "Page title" },
-  { key: "gallery.subtitle", value: "Step inside RK Residency — heritage interiors, the Yamuna ghats, temple rituals.", section: "gallery", type: "textarea", label: "Page subtitle" },
+  { key: "gallery.subtitle", value: "Step inside RK Residency — calm family spaces, the temple streets, festival colour.", section: "gallery", type: "textarea", label: "Page subtitle" },
   // Offers page
   { key: "offers.title", value: "Sacred seasons, thoughtfully packaged", section: "offers", type: "text", label: "Page title" },
   { key: "offers.subtitle", value: "From the midnight abhishek of Janmashtami to the colours of Holi in Barsana.", section: "offers", type: "textarea", label: "Page subtitle" },

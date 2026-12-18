@@ -29,7 +29,7 @@ const FULL_MENU = [
   {
     section: "Lunch (12:30 – 3:00 PM)",
     items: [
-      { name: "Braj Thali", desc: "Seven seasonal preparations on a heritage brass plate — chapati, rice, two sabzis, dal, kadhi, sweet.", price: "₹140", veg: true },
+      { name: "Braj Thali", desc: "Seven seasonal preparations on a brass plate — chapati, rice, two sabzis, dal, kadhi, sweet.", price: "₹140", veg: true },
       { name: "Satvik Thali (Light)", desc: "Five preparations — phulka, rice, one sabzi, dal, sweet. For devotees observing a lighter fast.", price: "₹250", veg: true },
       { name: "Kaju Paneer", desc: "Soft cottage cheese cooked in a rich and creamy cashew-based gravy, delicately flavored with aromatic Indian spices. Served with phulka and rice.", price: "₹300", veg: true },
       { name: "Bharwan Baingan", desc: "Baby eggplants stuffed with spiced peanut-coconut masala. A Braj specialty.", price: "₹150", veg: true },
@@ -60,7 +60,7 @@ export function DiningPage() {
   const dSubtitle = useContentValue("dining.subtitle", "");
   // Same admin key as the home-page Dining section — one control drives both.
   const dImage = useContentValue("dining.image", "/uploads/rk-residency-vrindavan-satvik-dining.webp");
-  const dImageAlt = useContentValue("dining.image_alt", "Satvik thali on a heritage crockery plate at RK Residency");
+  const dImageAlt = useContentValue("dining.image_alt", "Satvik thali on a brass plate at RK Residency");
   return (
     <PageShell
       title="Satvik Dining in Vrindavan"
@@ -165,7 +165,7 @@ export function DiningPage() {
       {/* In-room dining */}
       <div className="mt-12 grid gap-6 lg:grid-cols-3">
         {[
-          { icon: HandPlatter, title: "In-room dining", body: "7 AM – 10:30 PM. Full menu available. Hot food delivered on heritage brass thalis." },
+          { icon: HandPlatter, title: "In-room dining", body: "7 AM – 10:30 PM. Full menu available. Hot food delivered on brass thalis." },
           { icon: Sparkles, title: "Private satsang catering", body: "Up to 20 guests. Custom satvik menu prepared by the head chef. Book 48 hours in advance." },
           { icon: Flower2, title: "Festival feasts", body: "Janmashtami midnight bhog, Holi gujiya-thandai, Radhashtami chhappan bhog — by reservation only." },
         ].map((c) => (

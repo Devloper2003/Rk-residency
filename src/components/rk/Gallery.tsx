@@ -35,7 +35,7 @@ const GALLERY: GalleryItem[] = [
   },
   {
     src: "/uploads/rk-residency-vrindavan-braj-thali.webp",
-    alt: "Satvik thali on a heritage brass plate",
+    alt: "Satvik thali on a brass plate",
     caption: "Braj Thali ",
     span: "square",
   },
@@ -114,8 +114,8 @@ export function Gallery({ limit }: { limit?: number }) {
           </Reveal>
           <Reveal delay={0.1}>
             <p className="mx-auto mt-5 max-w-2xl font-display text-base leading-relaxed text-charcoal-soft sm:text-lg">
-              Step inside RK Residency — heritage interiors, the Yamuna ghats,
-              temple rituals and the changing colours of Vrindavan through the year.
+              Step inside RK Residency — calm family spaces, the temple streets,
+              festival colour and the changing moods of Vrindavan through the year.
             </p>
           </Reveal>
         </div>

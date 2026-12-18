@@ -9,8 +9,8 @@ import { BUSINESS } from "@/lib/site.config";
 
 const VALUES = [
   { icon: HandHeart, title: "Atithi Devo Bhava", body: "A guest is a visiting deity. Every interaction — from check-in to turn-down — is conducted as a small act of devotion. We do not have 'customers'. We have guests." },
-  { icon: Sparkles, title: "Heritage, never templated", body: "Every detail — the hand-carved teak, the marigold garland, the brass diya — is original, designed in collaboration with Braj artisans. Nothing is sourced from a hotel-supply catalogue." },
-  { icon: Heart, title: "Spiritual luxury, not ostentatious", body: "We invest in calm, not chrome. The deepest comfort we offer is the absence of frenzy — a quiet room, a slow aarti, a thali cooked with prayers." },
+  { icon: Sparkles, title: "Handcrafted, never templated", body: "Every detail — the hand-carved teak, the marigold garland, the brass diya — is original, designed in collaboration with Braj artisans. Nothing is sourced from a hotel-supply catalogue." },
+  { icon: Heart, title: "Peaceful, not ostentatious", body: "We invest in calm, not chrome. The deepest comfort we offer is the absence of frenzy — a quiet room, a slow aarti, a thali cooked with prayers." },
   { icon: Award, title: "Genuine Braj roots", body: "We are not a hospitality company that came to Vrindavan. We are a Vrindavan family that learned hospitality. Our pandits, our chef, our concierge — all from Braj." },
 ];
 
@@ -31,7 +31,7 @@ const TEAM = [
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = { HandHeart, Sparkles, Heart, Award, Users, Quote };
 
 export function AboutPage({ roomsTotal }: { roomsTotal?: number }) {
-  const titleLine1 = useContentValue("about.title_line1", "A heritage hotel in");
+  const titleLine1 = useContentValue("about.title_line1", "A peaceful stay in");
   const titleLine2 = useContentValue("about.title_line2", "holy Vrindavan");
   const image = useContentValue("about.image", "/uploads/rk-residency-vrindavan-heritage-room.webp");
   const imageAlt = useContentValue("about.image_alt", "A Peaceful Retreat in the Heart of Vrindavan");

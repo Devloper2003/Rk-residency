@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { absUrl, pageOpenGraph, pageTwitter } from "@/lib/seo";
 
 const pageTitle = "Gallery — RK Residency Vrindavan";
-const pageDescription = "Step inside RK Residency — heritage interiors, Yamuna ghats, temple rituals and the changing colours of Vrindavan through the year.";
+const pageDescription = "Step inside RK Residency — calm family spaces, temple streets, festival colour and the changing moods of Vrindavan through the year.";
 
 export const metadata: Metadata = {
   title: pageTitle,

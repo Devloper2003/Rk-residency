@@ -48,7 +48,7 @@ const SATVIK_PRINCIPLES = [
 const SIGNATURE_DISHES = [
   {
     name: "Braj Thali",
-    desc: "Seven seasonal preparations on a heritage brass plate — chapati, rice, two sabzis, dal, kadhi, sweet.",
+    desc: "Seven seasonal preparations on a brass plate — chapati, rice, two sabzis, dal, kadhi, sweet.",
     price: "₹150",
     veg: true,
   },
@@ -88,7 +88,7 @@ export function Dining() {
   // the DB but was never read here — the img below used to be hardcoded,
   // so admin changes never showed. Fixed: DB value (or this fallback) wins.
   const diningImage = useContentValue("dining.image", "/uploads/rk-residency-vrindavan-satvik-thali.webp");
-  const diningImageAlt = useContentValue("dining.image_alt", "Satvik thali on a heritage brass plate at RK Residency");
+  const diningImageAlt = useContentValue("dining.image_alt", "Satvik thali on a brass plate at RK Residency");
   return (
     <section id="dining" className="relative bg-ivory py-24 lg:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

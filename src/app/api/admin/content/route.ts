@@ -14,9 +14,9 @@ export const dynamic = "force-dynamic";
  * Additive and idempotent — zero risk to existing data.
  */
 const ENSURE_DEFAULTS: { key: string; value: string; section: string; type: string; label: string }[] = [
-  { key: "dining.image_alt", value: "Satvik thali on a heritage brass plate at RK Residency", section: "dining", type: "text", label: "Image alt text" },
+  { key: "dining.image_alt", value: "Satvik thali on a brass plate at RK Residency", section: "dining", type: "text", label: "Image alt text" },
   { key: "rooms_page.background_image", value: "/images/heritage-room.webp", section: "rooms_page", type: "image", label: "Header background image" },
-  { key: "rooms_page.background_image_alt", value: "Heritage room interior at RK Residency Vrindavan", section: "rooms_page", type: "text", label: "Header image alt text" },
+  { key: "rooms_page.background_image_alt", value: "Room interior at RK Residency Vrindavan", section: "rooms_page", type: "text", label: "Header image alt text" },
 ];
 
 async function ensureDefaultRows() {
