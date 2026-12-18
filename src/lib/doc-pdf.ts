@@ -110,7 +110,7 @@ export function buildDocCfg(rows: { key: string; value: string }[]): Cfg {
   cfg.brand_name = cfg.brand_name || "RK Residency";
   cfg.brand_tagline = cfg.brand_tagline || "Boutique Hotel · Vrindavan";
   cfg.phone_primary = cfg.phone_primary || "+91 9760814931";
-  cfg.email_primary = cfg.email_primary || "rkresiddency121@gmail.com";
+  cfg.email_primary = cfg.email_primary || "rkresidency121@gmail.com";
   cfg.address_full = cfg.address_full || "Near Shani Dev Mandir, Kailash Nagar, Vrindavan, Uttar Pradesh 281121";
   cfg.gstin = cfg.gstin || "09GUJPS8343M1ZK";
   return cfg;

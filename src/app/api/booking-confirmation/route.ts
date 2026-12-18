@@ -217,7 +217,7 @@ export async function POST(req: Request) {
   </tr></table>
 
   <!-- Contact line -->
-  <div style="padding:12px 24px;color:#78756B;font-size:10.5px;text-align:center;line-height:1.6;">${addr} &middot; Ph: ${phone} &middot; ${cfg.email_primary || "rkresiddency121@gmail.com"} &middot; GSTIN: ${gstin}</div>
+  <div style="padding:12px 24px;color:#78756B;font-size:10.5px;text-align:center;line-height:1.6;">${addr} &middot; Ph: ${phone} &middot; ${cfg.email_primary || "rkresidency121@gmail.com"} &middot; GSTIN: ${gstin}</div>
   <div style="margin:0 24px;border-top:1px solid #B9974C;"></div>
 
   <div style="padding:18px 24px 8px;">

@@ -65,7 +65,7 @@ export const BUSINESS = {
   whatsappNumber: "919760814931",
 
   /** Owner-supplied primary guest-facing email. */
-  emailPrimary: "rkresiddency121@gmail.com",
+  emailPrimary: "rkresidency121@gmail.com",
 
   /** Owner-supplied GSTIN of the property, 15 chars. */
   gstin: "09GUJPS8343M1ZK",
