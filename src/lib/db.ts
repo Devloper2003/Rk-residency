@@ -61,7 +61,11 @@ function makeClient(): PrismaClient {
   // fresh pool instead (self-healing).
   const pool = new pg.Pool({
     connectionString,
-    max: 1,
+    // max 2: the legacy downloadToken backfill (below) grabs one slot on every
+    // fresh isolate/burst. With max 1 the request's own query queued behind it
+    // and died at connectionTimeoutMillis — the "first request 500s, second
+    // succeeds" pattern. One spare slot removes that head-of-line blocking.
+    max: 2,
     // A healthy Hyperdrive connect completes in well under 1.5 s. Anything
     // longer means the origin pool is saturated and the connect is queued —
     // failing fast (clean app-level error) beats hanging a whole render for
@@ -143,16 +147,25 @@ const gBackfill = globalThis as unknown as { __RK_TOKEN_BACKFILL__?: boolean }
 function runLegacyBackfill(client: PrismaClient): void {
   if (gBackfill.__RK_TOKEN_BACKFILL__) return
   gBackfill.__RK_TOKEN_BACKFILL__ = true
-  client
-    .$executeRawUnsafe(
+  const run = async () => {
+    // Partial index first: without it the NULL-token UPDATE below is a full
+    // "Booking" seq scan on EVERY fresh isolate/burst, hogging a pool slot for
+    // seconds (the other cause of the 3.5 s-timeout 500s). With the partial
+    // index both statements are near-instant.
+    await client.$executeRawUnsafe(
+      `CREATE INDEX IF NOT EXISTS "Booking_downloadToken_null_idx" ON "Booking"("downloadToken") WHERE "downloadToken" IS NULL`
+    )
+    const n = await client.$executeRawUnsafe(
       `UPDATE "Booking" SET "downloadToken" = gen_random_uuid()::text WHERE "downloadToken" IS NULL`
     )
-    .then((n) => {
-      if (n > 0) console.log(`[db] backfilled downloadToken on ${n} legacy booking(s)`)
-    })
-    .catch((e) => {
-      console.error("[db] downloadToken backfill failed (non-fatal):", e)
-    })
+    if (n > 0) console.log(`[db] backfilled downloadToken on ${n} legacy booking(s)`)
+  }
+  // Defer 2 s so the backfill can never grab a pool slot before the first
+  // real request's query on a fresh isolate (self-heals via the catch below;
+  // a new isolate that dies before finishing simply retries its own backfill).
+  setTimeout(() => {
+    run().catch((e) => console.error("[db] downloadToken backfill failed (non-fatal):", e))
+  }, 2_000)
 }
 
 /**
