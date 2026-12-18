@@ -65,12 +65,14 @@
         "triggers": {
                 // Migrated 1:1 from the deleted vercel.json. The strings MUST stay
                 // identical to the keys of CRON_ROUTES in custom-worker.ts.
-                // "*/3 * * * *" is the db-keepalive ping: Neon free tier
+                // "* * * * *" (every minute) is the db-keepalive ping: Neon free tier
                 // auto-suspends the compute after ~5 min idle and Hyperdrive
-                // cannot wake it within the 3.5 s connect budget — the 3-min
-                // SELECT 1 ping prevents the random rooms/blog/offers 500s.
+                // cannot wake it within the 3.5 s connect budget — the 1-min
+                // SELECT 1 ping prevents the random rooms/blog/offers 500s and keeps the
+                // Hyperdrive origin pool permanently warm (fresh connects attach
+                // instantly instead of hanging 3.5s while origin warms up).
                 "crons": [
-                        "*/3 * * * *",
+                        "* * * * *",
                         "30 2 * * *",
                         "40 3 * * *",
                         "0 6 * * *",
