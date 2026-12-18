@@ -76,12 +76,18 @@ function makeClient(): PrismaClient {
     // wrapper below recovers the rare hang. The deferred+indexed backfill no
     // longer competes for a slot, so 1 is safe again.
     max: 1,
-    // A healthy Hyperdrive connect completes in well under 1.5 s. Anything
-    // longer means the origin pool is saturated and the connect is queued —
-    // failing fast (clean app-level error) beats hanging a whole render for
-    // 10+ seconds.
-    connectionTimeoutMillis: 3_500,
-    idleTimeoutMillis: 60_000,
+    // Probes (2026-12) pinned the flakiness to the POSTGRES protocol stage:
+    // TCP 230-440 ms and TLS 440-570 ms are always fine, but startup+SCRAM on
+    // a fresh connection intermittently takes 1-8 s (Neon pooler backend
+    // setup) — and occasionally longer, which is what the retries cover.
+    // 8 s lets a slow-but-alive connect succeed instead of being killed at
+    // 3.5 s and retried from scratch.
+    connectionTimeoutMillis: 8_000,
+    // Keep the socket alive longer between quiet spells — fewer fresh
+    // connects means fewer chances to hit the slow SCRAM path. Dead sockets
+    // are still handled: pool 'error' discards the client and the retry
+    // wrapper re-runs the query on a fresh connect.
+    idleTimeoutMillis: 240_000,
   })
   pool.on('error', (err) => {
     const g = globalThis as unknown as { __RK_POOL_ERRS__?: number }
@@ -132,13 +138,12 @@ const gBurst = globalThis as unknown as {
   __RK_DB_BURST__?: { client: PrismaClient; stamp: number }
 }
 
-// 10 minutes. ONE pool per isolate for as long as possible: replacing the
-// pool (the old 120 s burst behaviour) opened new sockets while the old
-// ones lingered, exhausting the Hyperdrive per-isolate connection quota and
-// cascading into instant connect failures + 1101 isolate aborts. pg.Pool
-// already self-heals: idle sockets close after idleTimeoutMillis and the
-// next query opens a fresh one.
-const BURST_TTL_MS = 600_000
+// 30 minutes. ONE pool per isolate for as long as possible: replacing the
+// pool opened new sockets while the old ones lingered, exhausting the
+// Hyperdrive per-isolate connection quota and cascading into instant connect
+// failures + 1101 isolate aborts. pg.Pool already self-heals: idle sockets
+// close after idleTimeoutMillis and the next query opens a fresh one.
+const BURST_TTL_MS = 1_800_000
 
 /** Returns the current burst's healthy PrismaClient (creates one if stale). */
 export function getDb(): PrismaClient {
