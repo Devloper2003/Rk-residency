@@ -50,6 +50,11 @@ check(
   "On the banks of the Yamuna",
   HERO_LOCATION_BADGE
 );
+check(
+  "DB badge with real prefix 'Vrindavan · On the banks of the Yamuna' → temple badge",
+  "Vrindavan · On the banks of the Yamuna",
+  HERO_LOCATION_BADGE
+);
 
 // 3. Rating line → real Google figures.
 check(

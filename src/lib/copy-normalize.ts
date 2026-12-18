@@ -77,9 +77,16 @@ const RULES: [RegExp, string][] = [
     HERO_LOCATION_BADGE,
   ],
   [
-    // Any other positional "on the banks of the Yamuna" claim → removed.
+    // The DB row's ACTUAL stored value carries a "Vrindavan · " prefix —
+    // same canonical badge either way.
+    /^Vrindavan\s*·\s*On the banks of the Yamuna\.?$/i,
+    HERO_LOCATION_BADGE,
+  ],
+  [
+    // Any other positional "on the banks of the Yamuna" claim → removed,
+    // INCLUDING a preceding "· " separator so no dangling "… ·" remains.
     // (Does not touch legitimate river copy like "ghat on the Yamuna".)
-    /\bOn the banks of the Yamuna\b\.?/gi,
+    /\s*·\s*On the banks of the Yamuna\.?|\bOn the banks of the Yamuna\b\.?/gi,
     "",
   ],
   [
