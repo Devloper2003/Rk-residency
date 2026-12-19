@@ -14,20 +14,43 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { verifyAdmin } from "@/lib/admin-auth";
-import { SEO_PAGES, dynamicSeoPage, EXPERIENCE_SLUGS } from "@/lib/seo-pages";
+import { SEO_PAGES, dynamicSeoPage, EXPERIENCE_SLUGS, type SeoPageDef } from "@/lib/seo-pages";
 import { getAllSeoMeta, getSchemaToggles, getGlobalSeo, setSchemaToggle, SCHEMA_TOGGLE_KEYS } from "@/lib/seo-manager";
 
 export const dynamic = "force-dynamic";
 
 const GLOBAL_SEO_KEYS = ["meta_title", "meta_description", "og_image_url"] as const;
 
-/** Build the FULL page list: static registry + live dynamic entities. */
-async function collectPages() {
+/** Build the FULL page list: static registry + live dynamic entities.
+ *
+ *  DEGRADE-INDEPENDENTLY: each live query is wrapped separately. If rooms,
+ *  blog, offers or locations hiccup (Neon blip, cold compute, transient
+ *  transport failure), the SEO Manager must STILL open — the admin gets the
+ *  full static registry plus every group that loaded, and the response
+ *  carries a `degraded` list so the UI can say exactly what is missing.
+ *  A 500 here used to leave the admin tab on an infinite spinner.
+ */
+async function collectPages(): Promise<{ pages: SeoPageDef[]; degraded: string[] }> {
+  const degraded: string[] = [];
+  const safe = async <T,>(label: string, run: () => Promise<T>, fallback: T): Promise<T> => {
+    try {
+      return await run();
+    } catch (e) {
+      degraded.push(label);
+      console.error(`[/api/admin/seo] ${label} query failed (degraded):`, e);
+      return fallback;
+    }
+  };
+
   const [rooms, posts, offers, locationRows] = await Promise.all([
-    db.room.findMany({ select: { slug: true, name: true, description: true, imageUrls: true, updatedAt: true } }),
-    db.blogPost.findMany({ select: { slug: true, title: true, excerpt: true, imageUrl: true, published: true, status: true, publishedAt: true } }),
-    db.offer.findMany({ where: { validUntil: { gte: new Date() } }, select: { slug: true, title: true, tagline: true, description: true, imageUrl: true } }),
-    db.seoMeta.findMany({ where: { pageKey: { startsWith: "location:" } }, select: { pageKey: true } }),
+    safe("rooms", () =>
+      db.room.findMany({ select: { slug: true, name: true, description: true, imageUrls: true, updatedAt: true } }), []),
+    safe("blog", () =>
+      db.blogPost.findMany({ select: { slug: true, title: true, excerpt: true, imageUrl: true, published: true, status: true, publishedAt: true } }), []),
+    safe("offers", () =>
+      db.offer.findMany({ where: { validUntil: { gte: new Date() } }, select: { slug: true, title: true, tagline: true, description: true, imageUrl: true } }), []),
+    safe("locations", () =>
+      db.seoMeta.findMany({ where: { pageKey: { startsWith: "location:" } }, select: { pageKey: true } }), []),
   ]);
 
   const roomPages = rooms.map((r) =>
@@ -74,7 +97,8 @@ async function collectPages() {
     });
   });
 
-  return [...SEO_PAGES, ...roomPages, ...blogPages, ...offerPages, ...experiencePages, ...locationPages];
+  const pages: SeoPageDef[] = [...SEO_PAGES, ...roomPages, ...blogPages, ...offerPages, ...experiencePages, ...locationPages];
+  return { pages, degraded };
 }
 
 /** GET — full SEO Manager state. */
@@ -83,21 +107,25 @@ export async function GET(req: Request) {
   if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   try {
-    const [pages, seoRows, global, schemaToggles] = await Promise.all([
+    const [collected, seoRows, global, schemaToggles] = await Promise.all([
       collectPages(),
       getAllSeoMeta(),
       getGlobalSeo(),
       getSchemaToggles(),
     ]);
     return NextResponse.json({
-      pages: pages.map((def) => ({ ...def, meta: seoRows.get(def.pageKey) || null })),
+      pages: collected.pages.map((def) => ({ ...def, meta: seoRows.get(def.pageKey) || null })),
       global,
       schemaToggles,
       globalKeys: GLOBAL_SEO_KEYS,
+      ...(collected.degraded.length ? { degraded: collected.degraded } : {}),
     });
   } catch (e) {
     console.error("[/api/admin/seo GET]", e);
-    return NextResponse.json({ error: "Failed to load SEO data" }, { status: 500 });
+    // Surface the WHY (truncated) so the admin error card is actionable
+    // instead of a bare "Failed to load SEO data".
+    const detail = e instanceof Error ? e.message.slice(0, 200) : "unknown error";
+    return NextResponse.json({ error: `Failed to load SEO data: ${detail}` }, { status: 500 });
   }
 }
 

@@ -29,7 +29,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { LoadingSpinner, adminFetch } from "./_shared";
+import { LoadingSpinner, ErrorState, adminFetch } from "./_shared";
 
 type SeoMeta = {
   pageKey: string;
@@ -81,6 +81,7 @@ function charBadge(value: string, max: number) {
 
 export function SeoTab() {
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [pages, setPages] = useState<PageDef[]>([]);
   const [global, setGlobal] = useState({ metaTitle: "", metaDescription: "", ogImage: "" });
   const [schemaToggles, setSchemaToggles] = useState<Record<string, boolean>>({});
@@ -97,15 +98,32 @@ export function SeoTab() {
   const [rules, setRules] = useState<RedirectRule[]>([]);
   const [newRule, setNewRule] = useState({ sourcePath: "", targetPath: "", statusCode: "301" });
 
+  // IMPORTANT: adminFetch THROWS on 4xx/5xx responses (it only returns null
+  // for 401-after-logout and dead-network cases). An unhandled throw here
+  // used to skip setLoading(false) entirely — the tab spun forever with no
+  // error message and no retry (owner-reported bug). Every await below is
+  // therefore wrapped, and failures surface as an error card with a Retry
+  // button instead of an eternal spinner.
   const load = useCallback(async () => {
     setLoading(true);
-    const data = await adminFetch<{ pages: PageDef[]; global: { metaTitle: string; metaDescription: string; ogImage: string }; schemaToggles: Record<string, boolean> }>("/api/admin/seo");
-    if (data) {
-      setPages(data.pages || []);
-      setGlobal({ metaTitle: data.global?.metaTitle || "", metaDescription: data.global?.metaDescription || "", ogImage: data.global?.ogImage || "" });
-      setSchemaToggles(data.schemaToggles || {});
+    setLoadError(null);
+    try {
+      const data = await adminFetch<{ pages: PageDef[]; global: { metaTitle: string; metaDescription: string; ogImage: string }; schemaToggles: Record<string, boolean>; degraded?: string[] }>("/api/admin/seo");
+      if (data) {
+        setPages(data.pages || []);
+        setGlobal({ metaTitle: data.global?.metaTitle || "", metaDescription: data.global?.metaDescription || "", ogImage: data.global?.ogImage || "" });
+        setSchemaToggles(data.schemaToggles || {});
+        if (data.degraded?.length) {
+          toast.info(`Live data for ${data.degraded.join(", ")} could not be read right now — the built-in pages are still shown.`);
+        }
+      } else {
+        setLoadError("The server did not return SEO data. Your admin session may have expired — sign in again, or press retry.");
+      }
+    } catch (e) {
+      setLoadError(e instanceof Error ? e.message : "Failed to load SEO data");
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }, []);
 
   useEffect(() => { load(); }, [load]);
@@ -133,7 +151,6 @@ export function SeoTab() {
       imageAltText: m?.imageAltText || "",
     });
     setDirty(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeKey, pages.length]);
 
   const shownPages = useMemo(() => (groupFilter === "All" ? pages : pages.filter((p) => p.group === groupFilter)), [pages, groupFilter]);
@@ -155,84 +172,129 @@ export function SeoTab() {
   const savePage = async () => {
     if (!active) return;
     setSaving(true);
-    const res = await adminFetch<{ ok: boolean }>("/api/admin/seo", {
-      method: "POST",
-      body: JSON.stringify({ action: "page", pageKey: active.pageKey, ...form }),
-    });
-    setSaving(false);
-    if (res?.ok) {
-      toast.success("SEO saved — live on the website");
-      setDirty(false);
-      load();
-    } else toast.error("Save failed");
+    try {
+      const res = await adminFetch<{ ok: boolean }>("/api/admin/seo", {
+        method: "POST",
+        body: JSON.stringify({ action: "page", pageKey: active.pageKey, ...form }),
+      });
+      if (res?.ok) {
+        toast.success("SEO saved — live on the website");
+        setDirty(false);
+        load();
+      } else toast.error("Save failed");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Save failed");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const resetPage = async () => {
     if (!active) return;
-    const res = await adminFetch<{ ok: boolean }>(`/api/admin/seo?pageKey=${encodeURIComponent(active.pageKey)}`, { method: "DELETE" });
-    if (res?.ok) {
-      toast.success("Reverted to built-in defaults");
-      load();
-    } else toast.error("Reset failed");
+    try {
+      const res = await adminFetch<{ ok: boolean }>(`/api/admin/seo?pageKey=${encodeURIComponent(active.pageKey)}`, { method: "DELETE" });
+      if (res?.ok) {
+        toast.success("Reverted to built-in defaults");
+        load();
+      } else toast.error("Reset failed");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Reset failed");
+    }
   };
 
   const saveGlobal = async (key: string, value: string) => {
-    const res = await adminFetch<{ ok: boolean }>("/api/admin/seo", { method: "POST", body: JSON.stringify({ action: "global", key, value }) });
-    if (res?.ok) toast.success("Global SEO saved");
-    else toast.error("Save failed");
+    try {
+      const res = await adminFetch<{ ok: boolean }>("/api/admin/seo", { method: "POST", body: JSON.stringify({ action: "global", key, value }) });
+      if (res?.ok) toast.success("Global SEO saved");
+      else toast.error("Save failed");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Save failed");
+    }
   };
 
   const toggleSchema = async (key: string, enabled: boolean) => {
     setSchemaToggles((s) => ({ ...s, [key]: enabled }));
-    const res = await adminFetch<{ ok: boolean }>("/api/admin/seo", { method: "POST", body: JSON.stringify({ action: "schema", key, enabled }) });
-    if (res?.ok) toast.success(`Schema ${enabled ? "enabled" : "disabled"}`);
-    else { toast.error("Save failed"); setSchemaToggles((s) => ({ ...s, [key]: !enabled })); }
+    try {
+      const res = await adminFetch<{ ok: boolean }>("/api/admin/seo", { method: "POST", body: JSON.stringify({ action: "schema", key, enabled }) });
+      if (res?.ok) toast.success(`Schema ${enabled ? "enabled" : "disabled"}`);
+      else { toast.error("Save failed"); setSchemaToggles((s) => ({ ...s, [key]: !enabled })); }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Save failed");
+      setSchemaToggles((s) => ({ ...s, [key]: !enabled }));
+    }
   };
 
   const runAudit = async () => {
     setAuditing(true);
-    const data = await adminFetch<{ generatedAt: string; summary: { checkedPages: number; errors: number; warnings: number; info: number }; issues: AuditIssue[] }>("/api/admin/seo/audit");
-    setAuditing(false);
-    if (data) { setAudit(data); setSub("audit"); }
-    else toast.error("Audit failed");
+    try {
+      const data = await adminFetch<{ generatedAt: string; summary: { checkedPages: number; errors: number; warnings: number; info: number }; issues: AuditIssue[] }>("/api/admin/seo/audit");
+      if (data) { setAudit(data); setSub("audit"); }
+      else toast.error("Audit failed");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Audit failed");
+    } finally {
+      setAuditing(false);
+    }
   };
 
   const loadRules = useCallback(async () => {
-    const data = await adminFetch<{ rules: RedirectRule[] }>("/api/admin/redirects");
-    if (data) setRules(data.rules || []);
+    try {
+      const data = await adminFetch<{ rules: RedirectRule[] }>("/api/admin/redirects");
+      if (data) setRules(data.rules || []);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Redirect rules could not be loaded");
+    }
   }, []);
 
   const addRule = async () => {
-    const res = await adminFetch<{ ok: boolean; error?: string }>("/api/admin/redirects", {
-      method: "POST",
-      body: JSON.stringify({ ...newRule, statusCode: Number(newRule.statusCode) }),
-    });
-    if (res?.ok) { toast.success("Redirect live (up to ~5 min cache)"); setNewRule({ sourcePath: "", targetPath: "", statusCode: "301" }); loadRules(); }
-    else toast.error(res?.error || "Create failed");
+    try {
+      const res = await adminFetch<{ ok: boolean; error?: string }>("/api/admin/redirects", {
+        method: "POST",
+        body: JSON.stringify({ ...newRule, statusCode: Number(newRule.statusCode) }),
+      });
+      if (res?.ok) { toast.success("Redirect live (up to ~5 min cache)"); setNewRule({ sourcePath: "", targetPath: "", statusCode: "301" }); loadRules(); }
+      else toast.error(res?.error || "Create failed");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Create failed");
+    }
   };
 
   const deleteRule = async (id: string) => {
-    const res = await adminFetch<{ ok: boolean }>(`/api/admin/redirects?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-    if (res?.ok) { toast.success("Redirect removed"); setRules((rs) => rs.filter((r) => r.id !== id)); }
-    else toast.error("Delete failed");
+    try {
+      const res = await adminFetch<{ ok: boolean }>(`/api/admin/redirects?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+      if (res?.ok) { toast.success("Redirect removed"); setRules((rs) => rs.filter((r) => r.id !== id)); }
+      else toast.error("Delete failed");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Delete failed");
+    }
   };
 
   const createLocation = async (slugInput: string) => {
     const slug = slugInput.trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
     if (!slug) { toast.error("Enter a slug, e.g. near-iskcon-temple"); return; }
-    const res = await adminFetch<{ ok: boolean }>("/api/admin/seo", {
-      method: "POST",
-      body: JSON.stringify({ action: "page", pageKey: `location:${slug}`, robotsIndex: true, robotsFollow: true }),
-    });
-    if (res?.ok) {
-      toast.success(`Location landing page created: /location/${slug}`);
-      await load();
-      setActiveKey(`location:${slug}`);
-      setSub("pages");
-    } else toast.error("Create failed");
+    try {
+      const res = await adminFetch<{ ok: boolean }>("/api/admin/seo", {
+        method: "POST",
+        body: JSON.stringify({ action: "page", pageKey: `location:${slug}`, robotsIndex: true, robotsFollow: true }),
+      });
+      if (res?.ok) {
+        toast.success(`Location landing page created: /location/${slug}`);
+        await load();
+        setActiveKey(`location:${slug}`);
+        setSub("pages");
+      } else toast.error("Create failed");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Create failed");
+    }
   };
 
   if (loading) return <LoadingSpinner />;
+  // First-load failure: show a real error card with Retry — never an infinite
+  // spinner. If pages were already loaded once, keep showing the (possibly
+  // stale) data and only surface the error through the banner below.
+  if (loadError && pages.length === 0) {
+    return <ErrorState title="SEO data could not be loaded" message={`${loadError} — press retry, or reload the console if it keeps failing.`} onRetry={() => load()} />;
+  }
 
   const configured = pages.filter((p) => p.meta).length;
   const noindexCount = pages.filter((p) => p.meta && !p.meta.robotsIndex).length;
@@ -558,8 +620,12 @@ export function SeoTab() {
                   <span className={`rounded-full px-2 py-0.5 font-display text-[10px] font-semibold ${r.isActive ? "bg-teal/10 text-teal" : "bg-charcoal/10 text-charcoal-soft"}`}>{r.isActive ? "active" : "off"}</span>
                   <button
                     onClick={async () => {
-                      const res = await adminFetch<{ ok: boolean }>("/api/admin/redirects", { method: "PATCH", body: JSON.stringify({ id: r.id, isActive: !r.isActive }) });
-                      if (res?.ok) { toast.success(r.isActive ? "Redirect disabled" : "Redirect enabled"); loadRules(); } else toast.error("Failed");
+                      try {
+                        const res = await adminFetch<{ ok: boolean }>("/api/admin/redirects", { method: "PATCH", body: JSON.stringify({ id: r.id, isActive: !r.isActive }) });
+                        if (res?.ok) { toast.success(r.isActive ? "Redirect disabled" : "Redirect enabled"); loadRules(); } else toast.error("Failed");
+                      } catch (e) {
+                        toast.error(e instanceof Error ? e.message : "Failed");
+                      }
                     }}
                     className="rounded-full border border-charcoal/15 px-2.5 py-1 font-display text-[10px] font-semibold text-charcoal-soft hover:border-teal/40"
                   >
