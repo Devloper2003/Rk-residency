@@ -173,9 +173,9 @@ export function FestivalCalendar() {
                         <div>
                           <div className="flex items-center gap-2">
                             <span className="text-2xl">{f.icon}</span>
-                            <h3 className="font-serif text-xl font-semibold text-ivory">
+                            <h2 className="font-serif text-xl font-semibold text-ivory">
                               {f.name}
-                            </h3>
+                            </h2>
                           </div>
                           <div className="mt-0.5 font-display text-xs text-gold-soft">
                             {f.nameHi}

@@ -22,7 +22,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return buildPageMetadata({
     pageKey: `room:${slug}`,
     path: `/rooms/${slug}`,
-    fallbackTitle: room?.name || slug.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" "),
+    // Bare room names ("Deluxe Room") are too short for SERPs — append the
+    // location keyword + brand so the fallback is 30–60 chars.
+    fallbackTitle: room?.name
+      ? `${room.name} in Vrindavan | RK Residency`
+      : slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ") + " in Vrindavan | RK Residency",
     fallbackDescription:
       room?.description || "Room details, amenities, gallery and direct booking at RK Residency, Vrindavan.",
     fallbackImage: image,

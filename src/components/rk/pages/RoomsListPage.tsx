@@ -168,7 +168,7 @@ export function RoomsListPage({ initialRooms }: { initialRooms?: Room[] }) {
                         {sanitizeRoomView(r.view)}
                       </div>
                     )}
-                    <h3 className="mt-1 font-serif text-2xl font-semibold">{r.name}</h3>
+                    <h2 className="mt-1 font-serif text-2xl font-semibold">{r.name}</h2>
                     <p className="font-display text-sm text-ivory/80">{tagline}</p>
                   </div>
                 </button>

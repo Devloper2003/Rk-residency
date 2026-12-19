@@ -12,7 +12,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return buildPageMetadata({
     pageKey: `experience:${slug}`,
     path: `/experiences/${slug}`,
-    fallbackTitle: exp?.name || slug.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" "),
+    // Bare experience names ("Banke Bihari Mandir") are too short for SERPs —
+    // append the guide keyword + brand so the fallback is 30–60 chars.
+    fallbackTitle:
+      exp?.name
+        ? `${exp.name} — Vrindavan Guide | RK Residency`
+        : slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ") + " — Vrindavan Guide | RK Residency",
     fallbackDescription: exp?.description || "Vrindavan experience guide from RK Residency.",
     fallbackImage: image,
   });

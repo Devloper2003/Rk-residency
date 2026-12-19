@@ -152,9 +152,9 @@ export function BlogListPage({ initialPosts }: { initialPosts?: BlogPost[] }) {
                       {p.readingMins} min read
                     </span>
                   </div>
-                  <h3 className="font-serif text-lg font-semibold leading-snug text-charcoal">
+                  <h2 className="font-serif text-lg font-semibold leading-snug text-charcoal">
                     {p.title}
-                  </h3>
+                  </h2>
                   <p className="mt-2 line-clamp-3 font-display text-sm leading-relaxed text-charcoal-soft">
                     {p.excerpt}
                   </p>
@@ -335,9 +335,9 @@ export function BlogDetailPage({
             href="/rooms"
             className="group rounded-2xl border border-teal/25 bg-teal/5 p-5 transition-all hover:border-teal hover:shadow-md"
           >
-            <h3 className="font-serif text-base font-semibold text-charcoal group-hover:text-teal">
+            <h2 className="font-serif text-base font-semibold text-charcoal group-hover:text-teal">
               Stay where your darshan begins
-            </h3>
+            </h2>
             <p className="mt-1 font-display text-xs leading-relaxed text-charcoal-soft">
               Browse our rooms and suites in Vrindavan — a short walk from Banke Bihari Mandir, with satvik meals included.
             </p>
@@ -350,9 +350,9 @@ export function BlogDetailPage({
             href="/offers"
             className="group rounded-2xl border border-gold/30 bg-gold/5 p-5 transition-all hover:border-gold hover:shadow-md"
           >
-            <h3 className="font-serif text-base font-semibold text-charcoal group-hover:text-gold-deep">
+            <h2 className="font-serif text-base font-semibold text-charcoal group-hover:text-gold-deep">
               Planning around a festival?
-            </h3>
+            </h2>
             <p className="mt-1 font-display text-xs leading-relaxed text-charcoal-soft">
               Check our current offers and festival packages — Janmashtami, Holi and Kartik month stays book early.
             </p>

@@ -153,9 +153,9 @@ export function ContactPage() {
         <div className="space-y-6">
           <div className="rounded-3xl border border-charcoal/10 bg-white p-6">
             <Lotus size={20} className="mb-3 text-gold" />
-            <h3 className="font-serif text-xl font-semibold text-charcoal">
+            <h2 className="font-serif text-xl font-semibold text-charcoal">
               How to reach Vrindavan
-            </h3>
+            </h2>
 
             <div className="mt-5 space-y-5">
               <div>
@@ -205,9 +205,9 @@ export function ContactPage() {
           </div>
 
           <div className="rounded-3xl border border-gold/30 bg-gold/5 p-6">
-            <h3 className="font-serif text-lg font-semibold text-charcoal">
+            <h2 className="font-serif text-lg font-semibold text-charcoal">
               Best time to visit
-            </h3>
+            </h2>
             <div className="mt-4 space-y-3">
               <div className="flex items-start gap-3">
                 <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-gold" />

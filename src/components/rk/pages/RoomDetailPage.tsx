@@ -191,7 +191,8 @@ export function RoomDetailPage({
                     <span className="font-display text-xs uppercase tracking-[0.2em]">{sanitizeRoomView(room.view)}</span>
                   </div>
                 )}
-                <h1 className="font-serif text-3xl font-bold text-ivory sm:text-4xl lg:text-5xl">{room.name}</h1>
+                {/* h2 — PageShell already renders the page's single <h1> */}
+                <h2 className="font-serif text-3xl font-bold text-ivory sm:text-4xl lg:text-5xl">{room.name}</h2>
                 <p className="mt-1 font-display text-sm text-ivory/80">{realDistanceCopy(room.tagline)}</p>
               </div>
               <div className="hidden shrink-0 rounded-2xl bg-ivory/15 px-5 py-3 text-right backdrop-blur-md sm:block">
@@ -213,7 +214,7 @@ export function RoomDetailPage({
                   activeImage === i ? "border-gold opacity-100" : "border-transparent opacity-50 hover:opacity-80"
                 }`}
               >
-                <img src={img} alt="" className="h-full w-full object-cover" />
+                <img src={img} alt={`${room.name} photo ${i + 1} — RK Residency Vrindavan`} className="h-full w-full object-cover" />
               </button>
             ))}
           </div>
@@ -572,7 +573,7 @@ export function RoomDetailPage({
           <button className="absolute left-4 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-ivory/10 text-ivory hover:bg-ivory/20" onClick={(e) => { e.stopPropagation(); prevImage(); }}>
             <ChevronLeft className="h-6 w-6" />
           </button>
-          <img src={gallery[activeImage]} alt="" className="max-h-[85vh] max-w-[90vw] rounded-2xl object-contain" onClick={(e) => e.stopPropagation()} />
+          <img src={gallery[activeImage]} alt={`${room.name} at RK Residency, Vrindavan — enlarged view`} className="max-h-[85vh] max-w-[90vw] rounded-2xl object-contain" onClick={(e) => e.stopPropagation()} />
           <button className="absolute right-4 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-ivory/10 text-ivory hover:bg-ivory/20" onClick={(e) => { e.stopPropagation(); nextImage(); }}>
             <ChevronRight className="h-6 w-6" />
           </button>

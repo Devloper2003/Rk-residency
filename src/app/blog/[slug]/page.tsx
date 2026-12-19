@@ -21,7 +21,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return buildPageMetadata({
     pageKey: `blog:${slug}`,
     path: `/blog/${slug}`,
-    fallbackTitle: post?.metaTitle || post?.title || "Blog Post — RK Residency",
+    // When the post has no admin metaTitle, a bare post title can still be
+    // too short for SERPs — append the brand so the fallback is 30–60 chars.
+    fallbackTitle: post?.metaTitle || (post?.title ? `${post.title} | RK Residency Vrindavan` : "Blog Post — RK Residency"),
     fallbackDescription:
       post?.metaDescription || post?.excerpt || "Braj Journal story from RK Residency, Vrindavan.",
     fallbackImage: post?.imageUrl || undefined,

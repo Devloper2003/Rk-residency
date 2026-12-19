@@ -62,7 +62,7 @@ export function ExperiencesListPage() {
                   {meta.label}
                 </div>
                 <div className="absolute inset-x-0 bottom-0 p-5 text-ivory">
-                  <h3 className="font-serif text-xl font-semibold">{exp.name}</h3>
+                  <h2 className="font-serif text-xl font-semibold">{exp.name}</h2>
                   <p className="mt-1 font-display text-xs text-ivory/75">{exp.description}</p>
                 </div>
               </div>

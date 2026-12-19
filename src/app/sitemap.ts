@@ -14,6 +14,11 @@ export const dynamic = "force-dynamic";
  * SEO Manager integration: any page whose SeoMeta row sets robotsIndex=false
  * is EXCLUDED here automatically, so a noindex page can never appear in the
  * sitemap (Google flags that contradiction). Expired offers are excluded too.
+ *
+ * Redirect integration: any URL that is the SOURCE of an active RedirectRule
+ * is EXCLUDED too — a sitemap entry that 301/302s to another URL is flagged
+ * by Google Search Console ("Submitted URL redirected") and wastes crawl
+ * budget. The TARGET of the rule is what search engines should see here.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_URL;
@@ -29,8 +34,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
   const indexable = (pageKey: string) => seoRows.get(pageKey)?.robotsIndex !== false;
 
-  // Static pages — only the ones the admin has not switched to noindex.
-  const staticPages: MetadataRoute.Sitemap = SEO_PAGES.filter((p) => indexable(p.pageKey)).map((p) => ({
+  // Paths that now 301/302 elsewhere (graceful when table absent) — a sitemap
+  // must never list a redirected URL, only its final destination.
+  const redirectedPaths = new Set<string>();
+  try {
+    const rules = await db.redirectRule.findMany({
+      where: { isActive: true },
+      select: { sourcePath: true },
+    });
+    for (const r of rules) redirectedPaths.add(r.sourcePath.replace(/\/+$/, "") || "/");
+  } catch {
+    /* table not migrated yet — nothing is redirected */
+  }
+  const notRedirected = (path: string) => !redirectedPaths.has(path.replace(/\/+$/, "") || "/");
+
+  // Static pages — only the ones the admin has not switched to noindex
+  // and that are not redirected to another URL.
+  const staticPages: MetadataRoute.Sitemap = SEO_PAGES.filter((p) => indexable(p.pageKey) && notRedirected(p.path)).map((p) => ({
     url: `${baseUrl}${p.path}`,
     lastModified: now,
     changeFrequency: p.path === "/" ? "weekly" : p.path === "/privacy-policy" || p.path === "/terms-and-conditions" || p.path === "/cancellation-policy" || p.path === "/data-deletion" ? "yearly" : "monthly",
@@ -40,7 +60,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Dynamic pages — rooms (all; admin can noindex via SEO Manager)
   const rooms = await db.room.findMany({ select: { slug: true, updatedAt: true } });
   const roomUrls: MetadataRoute.Sitemap = rooms
-    .filter((r) => indexable(`room:${r.slug}`))
+    .filter((r) => indexable(`room:${r.slug}`) && notRedirected(`/rooms/${r.slug}`))
     .map((r) => ({
       url: `${baseUrl}/rooms/${r.slug}`,
       lastModified: r.updatedAt,
@@ -54,7 +74,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     select: { slug: true, createdAt: true },
   });
   const offerUrls: MetadataRoute.Sitemap = offers
-    .filter((o) => indexable(`offer:${o.slug}`))
+    .filter((o) => indexable(`offer:${o.slug}`) && notRedirected(`/offers/${o.slug}`))
     .map((o) => ({
       url: `${baseUrl}/offers/${o.slug}`,
       lastModified: o.createdAt,
@@ -69,7 +89,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     select: { slug: true, publishedAt: true, updatedAt: true },
   });
   const blogUrls: MetadataRoute.Sitemap = posts
-    .filter((p) => indexable(`blog:${p.slug}`))
+    .filter((p) => indexable(`blog:${p.slug}`) && notRedirected(`/blog/${p.slug}`))
     .map((p) => ({
       url: `${baseUrl}/blog/${p.slug}`,
       lastModified: p.updatedAt || p.publishedAt || now,
@@ -78,7 +98,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
 
   // Experiences (static slugs — defined in code)
-  const experienceUrls: MetadataRoute.Sitemap = EXPERIENCE_SLUGS.filter((slug) => indexable(`experience:${slug}`)).map((slug) => ({
+  const experienceUrls: MetadataRoute.Sitemap = EXPERIENCE_SLUGS.filter((slug) => indexable(`experience:${slug}`) && notRedirected(`/experiences/${slug}`)).map((slug) => ({
     url: `${baseUrl}/experiences/${slug}`,
     lastModified: now,
     changeFrequency: "monthly" as const,

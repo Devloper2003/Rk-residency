@@ -141,9 +141,10 @@ export function Footer() {
                 {newsletterHeading}
               </span>
             </div>
-            <h3 className="font-serif text-2xl font-semibold sm:text-3xl">
+            {/* h2 — newsletter banner opens the footer's heading outline */}
+            <h2 className="font-serif text-2xl font-semibold sm:text-3xl">
               {newsletterTitle}
-            </h3>
+            </h2>
             <p className="mt-2 font-display text-sm text-ivory/70">
               {newsletterBody}
             </p>
@@ -222,9 +223,9 @@ export function Footer() {
           {/* Nav groups */}
           {NAV_GROUPS.map((g) => (
             <div key={g.title}>
-              <h4 className="mb-4 font-display text-xs uppercase tracking-[0.28em] text-gold-soft">
+              <h3 className="mb-4 font-display text-xs uppercase tracking-[0.28em] text-gold-soft">
                 {g.title}
-              </h4>
+              </h3>
               <ul className="space-y-2.5">
                 {g.links.map((l) => (
                   <li key={l.label}>
@@ -242,9 +243,9 @@ export function Footer() {
 
           {/* Contact */}
           <div>
-            <h4 className="mb-4 font-display text-xs uppercase tracking-[0.28em] text-gold-soft">
+            <h3 className="mb-4 font-display text-xs uppercase tracking-[0.28em] text-gold-soft">
               Reach us
-            </h4>
+            </h3>
             <ul className="space-y-3 font-display text-sm text-ivory/75">
               <li className="flex items-start gap-2">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold" />

@@ -11,7 +11,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return buildPageMetadata({
     pageKey: `offer:${slug}`,
     path: `/offers/${slug}`,
-    fallbackTitle: offer?.title || slug.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" "),
+    // Bare offer titles ("Stay 3, Pay 2 — Pilgrim Saver") are too short for
+    // SERPs — append the brand + location so the fallback is 30–60 chars.
+    fallbackTitle:
+      offer?.title
+        ? `${offer.title} | RK Residency Vrindavan`
+        : slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ") + " — Offer | RK Residency Vrindavan",
     fallbackDescription:
       offer?.tagline || offer?.description || "Festival package details at RK Residency, Vrindavan.",
     fallbackImage: offer?.imageUrl || undefined,
