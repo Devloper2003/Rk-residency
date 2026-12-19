@@ -111,7 +111,7 @@ export function Hero({ onBookClick }: { onBookClick: () => void }) {
             <img
               key={i}
               src={img}
-              alt={i === currentSlide ? bgImageAlt : ""}
+              alt={bgImageAlt}
               width={1600}
               height={900}
               loading={i === 0 ? "eager" : "lazy"}
