@@ -1,7 +1,8 @@
 import { AboutPage } from "@/components/rk/pages/AboutPage";
 import { db } from "@/lib/db";
 import type { Metadata } from "next";
-import { absUrl, pageOpenGraph, pageTwitter } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo-manager";
+
 
 // Live DB inventory on every request (same as the homepage).
 export const dynamic = "force-dynamic";
@@ -10,13 +11,16 @@ export const dynamic = "force-dynamic";
 const pageTitle = "About RK Residency | Family-Friendly Hotel in Vrindavan";
 const pageDescription = "RK Residency honours the legacy of Late Shri Ravi Karan Singh, a Kargil War hero — a peaceful, family-friendly stay for every devotee in Vrindavan.";
 
-export const metadata: Metadata = {
-  title: pageTitle,
-  description: pageDescription,
-  alternates: { canonical: absUrl("/about") },
-  openGraph: pageOpenGraph({ path: "/about", title: pageTitle, description: pageDescription, image: "/images/heritage-room.webp" }),
-  twitter: pageTwitter({ title: pageTitle, description: pageDescription, image: "/images/heritage-room.webp" }),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  // DB-driven SEO: Admin → SEO Manager values override these code defaults.
+  return buildPageMetadata({
+    pageKey: "about",
+    path: "/about",
+    fallbackTitle: pageTitle,
+    fallbackDescription: pageDescription,
+    fallbackImage: "/images/heritage-room.webp",
+  });
+}
 
 export default async function AboutRoute() {
   // Audit H2: the rooms stat is the REAL inventory from the database, never a

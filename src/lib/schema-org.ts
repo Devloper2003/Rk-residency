@@ -204,3 +204,60 @@ export function collectionPageJsonLd() {
     },
   };
 }
+
+/**
+ * Organization JSON-LD (homepage) — the site-level entity. Only real,
+ * owner-supplied contact data appears here; TODO placeholders are omitted.
+ */
+export function organizationJsonLd() {
+  const sameAs = [
+    BUSINESS.social.instagram,
+    BUSINESS.social.facebook,
+    BUSINESS.social.youtube,
+  ].filter(Boolean) as string[];
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: absoluteImage("/uploads/rk-residency-vrindavan-logo.webp"),
+    ...(BUSINESS.phonePrimary ? { telephone: BUSINESS.phonePrimary } : {}),
+    ...(BUSINESS.emailPrimary ? { email: BUSINESS.emailPrimary } : {}),
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: BUSINESS.address.streetAddress,
+      addressLocality: BUSINESS.address.addressLocality,
+      addressRegion: BUSINESS.address.addressRegion,
+      postalCode: BUSINESS.address.postalCode,
+      addressCountry: BUSINESS.address.addressCountry,
+    },
+    ...(sameAs.length ? { sameAs } : {}),
+  };
+}
+
+/** WebSite JSON-LD (homepage) — site-level entity linking to the homepage. */
+export function webSiteJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: SITE_URL,
+    inLanguage: "en-IN",
+    publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+  };
+}
+
+/**
+ * WebPage JSON-LD for static inner pages — pairs the page's canonical URL
+ * with its visible H1 and description (schema.org WebPage).
+ */
+export function webPageJsonLd(opts: { path: string; name: string; description: string }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: opts.name,
+    description: opts.description,
+    url: absUrl(opts.path),
+    isPartOf: { "@type": "WebSite", name: SITE_NAME, url: SITE_URL },
+  };
+}

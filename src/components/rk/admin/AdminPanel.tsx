@@ -27,7 +27,8 @@ type Tab =
   | "blog" | "calendar" | "reviews" | "content" | "theme"
   | "experiences" | "dining" | "gallery" | "payment" | "hero"
   | "settings" | "users" | "leads" | "audit" | "media" | "inventory" | "coupons"
-  | "booking-engine" | "marketing" | "seo" | "automations" | "email-marketing";
+  | "booking-engine" | "marketing" | "seo" | "automations" | "email-marketing"
+  | "seo-manager";
 
 const TABS: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }>; group: string }[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, group: "Overview" },
@@ -48,6 +49,7 @@ const TABS: { id: Tab; label: string; icon: React.ComponentType<{ className?: st
   { id: "hero", label: "Hero Section", icon: Sparkles, group: "Content" },
   { id: "content", label: "Page Editor", icon: Edit, group: "Content" },
   { id: "seo", label: "SEO Keywords", icon: Search, group: "Content" },
+  { id: "seo-manager", label: "SEO Manager", icon: ShieldCheck, group: "Content" },
   { id: "blog", label: "Blog", icon: FileText, group: "Content" },
   { id: "calendar", label: "Content Calendar", icon: CalendarDays, group: "Content" },
   { id: "media", label: "Media Library", icon: ImageIcon, group: "Content" },
@@ -85,6 +87,7 @@ const TAB_FACTORIES: Record<Tab, TabFactory> = {
   hero: () => import("./tabs/HeroTab").then((m) => ({ default: m.HeroTab })),
   content: () => import("./tabs/ContentTab").then((m) => ({ default: m.ContentTab })),
   seo: () => import("./tabs/SeoKeywordsTab").then((m) => ({ default: m.SeoKeywordsTab })),
+  "seo-manager": () => import("./tabs/SeoTab").then((m) => ({ default: m.SeoTab })),
   blog: () => import("./tabs/BlogTab").then((m) => ({ default: m.BlogTab })),
   calendar: () => import("./tabs/CalendarTab").then((m) => ({ default: m.CalendarTab })),
   media: () => import("./tabs/MediaTab").then((m) => ({ default: m.MediaTab })),

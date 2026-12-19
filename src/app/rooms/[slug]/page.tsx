@@ -1,17 +1,14 @@
 import { RoomDetailPage } from "@/components/rk/pages/RoomDetailPage";
 import { db } from "@/lib/db";
-import { absUrl, pageOpenGraph, pageTwitter, titledPageTitle, seoDescription } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo-manager";
 import { toPublicPlan } from "@/lib/rate-plans";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  // Real room data for unique OG tags per room.
+  // Real room data for unique OG tags per room. Admin → SEO Manager
+  // (pageKey "room:<slug>") overrides these code defaults.
   const room = await db.room.findUnique({ where: { slug } });
 
-  const title = titledPageTitle(room?.name || slug.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" "));
-  const description = seoDescription(
-    room?.description || "Room details, amenities, gallery and direct booking at RK Residency, Vrindavan."
-  );
   let image: string | undefined;
   if (room?.imageUrls) {
     try {
@@ -22,14 +19,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     }
   }
 
-  return {
-    title,
-    description,
-    // Self-referencing canonical for every room detail page.
-    alternates: { canonical: absUrl(`/rooms/${slug}`) },
-    openGraph: pageOpenGraph({ path: `/rooms/${slug}`, title, description, image }),
-    twitter: pageTwitter({ title, description, image, path: `/rooms/${slug}` }),
-  };
+  return buildPageMetadata({
+    pageKey: `room:${slug}`,
+    path: `/rooms/${slug}`,
+    fallbackTitle: room?.name || slug.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" "),
+    fallbackDescription:
+      room?.description || "Room details, amenities, gallery and direct booking at RK Residency, Vrindavan.",
+    fallbackImage: image,
+  });
 }
 
 export default async function RoomDetailRoute({ params }: { params: Promise<{ slug: string }> }) {

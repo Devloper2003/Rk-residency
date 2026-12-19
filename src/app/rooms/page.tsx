@@ -1,22 +1,26 @@
 import { RoomsListPage } from "@/components/rk/pages/RoomsListPage";
 import { db } from "@/lib/db";
 import type { Metadata } from "next";
-import { absUrl, pageOpenGraph, pageTwitter } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo-manager";
+
 
 export const dynamic = "force-dynamic";
 
 // ≤60 chars per the SEO spec (the longer wording, 67 chars, truncated in Google)
-const pageTitle = "Rooms & Suites near Banke Bihari Mandir | RK Residency";
+const pageTitle = "Rooms & Suites at RK Residency Vrindavan";
 const pageDescription =
-  "Explore the Deluxe Room, Suite and Triple Bedroom at RK Residency Vrindavan — book direct near Banke Bihari Mandir.";
+  "Explore the Deluxe Room, Suite and Triple Bedroom at RK Residency Vrindavan — book direct, 1.6 km from ISKCON Vrindavan.";
 
-export const metadata: Metadata = {
-  title: pageTitle,
-  description: pageDescription,
-  alternates: { canonical: absUrl("/rooms") },
-  openGraph: pageOpenGraph({ path: "/rooms", title: pageTitle, description: pageDescription, image: "/images/heritage-room.webp" }),
-  twitter: pageTwitter({ title: pageTitle, description: pageDescription, image: "/images/heritage-room.webp" }),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  // DB-driven SEO: Admin → SEO Manager values override these code defaults.
+  return buildPageMetadata({
+    pageKey: "rooms",
+    path: "/rooms",
+    fallbackTitle: pageTitle,
+    fallbackDescription: pageDescription,
+    fallbackImage: "/images/heritage-room.webp",
+  });
+}
 
 export default async function RoomsRoute() {
   // SSR: room data is fetched on the server so names, prices and descriptions

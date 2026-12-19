@@ -404,3 +404,59 @@ model DiscountCode {
   isActive            Boolean   @default(true)
   createdAt           DateTime  @default(now())
 }
+
+// ============================================================
+// SEO MANAGER — database-driven on-page SEO (additive, safe)
+// ============================================================
+
+/**
+ * Per-page SEO overrides — admin values WIN over code defaults; when a row
+ * (or a field) is missing, the page falls back to its built-in metadata.
+ *
+ * pageKey conventions:
+ *   "home", "rooms", "room:<slug>", "blog", "blog:<slug>",
+ *   "offers", "offer:<slug>", "experiences", "experience:<slug>",
+ *   "location:<slug>", and static page keys ("about", "contact", …).
+ *
+ * ALL fields are nullable/defaulted so an existing database needs NO
+ * backfill — an empty SeoMeta table changes nothing on the public site
+ * (purely additive; `prisma db push` applies it without data loss).
+ * meta keywords are an editorial/management field only — Google does not
+ * use them for ranking; they are rendered as a plain keywords meta tag.
+ */
+model SeoMeta {
+  id                String   @id @default(cuid())
+  pageKey           String   @unique
+  seoTitle          String?
+  metaDescription   String?
+  focusKeyword      String?
+  secondaryKeywords String? // JSON array of strings
+  customH1          String?
+  canonicalUrl      String? // empty = self-referencing canonical from the path
+  robotsIndex       Boolean  @default(true)
+  robotsFollow      Boolean  @default(true)
+  ogTitle           String?
+  ogDescription     String?
+  ogImage           String?
+  twitterImage      String?
+  imageAltText      String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+/**
+ * 301/302 redirect rules managed from Admin → SEO Manager → Redirects.
+ * Applied by src/middleware.ts via a cached lookup of /api/redirects.
+ * Chain-guard: a target that points at another source is followed at most
+ * once (max depth 3) inside the middleware.
+ */
+model RedirectRule {
+  id         String   @id @default(cuid())
+  sourcePath String   @unique // "/old-path" (normalized, no trailing slash)
+  targetPath String   // "/new-path" or an absolute https:// URL
+  statusCode Int      @default(301) // 301 permanent | 302 temporary
+  isActive   Boolean  @default(true)
+  notes      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}

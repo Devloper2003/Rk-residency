@@ -1,8 +1,7 @@
 import { BlogDetailPage } from "@/components/rk/pages/BlogPages";
 import { db } from "@/lib/db";
 import { notFound } from "next/navigation";
-import type { Metadata } from "next";
-import { absUrl, pageOpenGraph, pageTwitter, seoTitle, seoDescription } from "@/lib/seo";
+import { buildPageMetadata, getSchemaToggles } from "@/lib/seo-manager";
 import { blogPostingJsonLd, breadcrumbJsonLd } from "@/lib/schema-org";
 import { tocFromBody, publicPostWhere } from "@/lib/blog-utils";
 
@@ -12,36 +11,23 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const post = await db.blogPost.findUnique({ where: { slug } });
 
-  // Drafts and scheduled (future) posts are not public — no metadata leaks.
+  // Drafts and scheduled (future) posts are not public — forced noindex, no
+  // metadata leaks. Admin → SEO Manager (pageKey "blog:<slug>") overrides the
+  // post's auto-generated metaTitle/metaDescription when set.
   const isPublic = post
     ? post.published && (!post.publishedAt || post.publishedAt <= new Date())
     : false;
-  if (!isPublic) {
-    return { title: "Blog Post — RK Residency", robots: { index: false, follow: false } };
-  }
 
-  // Auto-SEO: the post's own metaTitle (≤60) and metaDescription (≤155) are
-  // generated on save; legacy posts fall back to title/excerpt. A blog post
-  // canonicals to ITSELF and OG tags are unique per post.
-  const title = seoTitle(post?.metaTitle || (post ? post.title : "Blog Post — RK Residency"));
-  const description = seoDescription(
-    post?.metaDescription || post?.excerpt || "Braj Journal story from RK Residency, Vrindavan."
-  );
-  const image = post?.imageUrl || undefined;
-
-  return {
-    title,
-    description,
-    alternates: { canonical: post ? absUrl(`/blog/${post.slug}`) : absUrl("/blog") },
-    openGraph: pageOpenGraph({
-      path: post ? `/blog/${post.slug}` : "/blog",
-      title,
-      description,
-      image,
-      type: "article",
-    }),
-    twitter: pageTwitter({ title, description, image, path: post ? `/blog/${post.slug}` : "/blog" }),
-  };
+  return buildPageMetadata({
+    pageKey: `blog:${slug}`,
+    path: `/blog/${slug}`,
+    fallbackTitle: post?.metaTitle || post?.title || "Blog Post — RK Residency",
+    fallbackDescription:
+      post?.metaDescription || post?.excerpt || "Braj Journal story from RK Residency, Vrindavan.",
+    fallbackImage: post?.imageUrl || undefined,
+    article: true,
+    noindex: !isPublic,
+  });
 }
 
 export default async function BlogDetailRoute({ params }: { params: Promise<{ slug: string }> }) {
@@ -80,9 +66,13 @@ export default async function BlogDetailRoute({ params }: { params: Promise<{ sl
   // Auto table of contents from the ## headings (stable across SSR/client).
   const toc = post ? tocFromBody(post.body) : [];
 
+  // Schema Management toggle — Admin → SEO Manager → Schema can switch the
+  // BlogPosting JSON-LD off (breadcrumbs stay: they are navigational).
+  const toggles = await getSchemaToggles();
+
   return (
     <>
-      {post && (
+      {post && toggles.schema_blogposting_enabled && (
         <>
           <script
             type="application/ld+json"

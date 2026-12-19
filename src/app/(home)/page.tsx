@@ -1,13 +1,16 @@
 import { HomeClient } from "@/components/rk/HomeClient";
 import { db } from "@/lib/db";
 import type { Metadata } from "next";
-import { absUrl, pageOpenGraph, pageTwitter } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo-manager";
+
 import { FAQS } from "@/lib/faq-data";
-import { faqJsonLd, hotelJsonLd } from "@/lib/schema-org";
+import { faqJsonLd, hotelJsonLd, organizationJsonLd, webSiteJsonLd } from "@/lib/schema-org";
 import { publicPostWhere } from "@/lib/blog-utils";
 import { getGoogleReviews } from "@/lib/google-reviews";
 import { ensureRealReviews } from "@/lib/reviews-import";
 import { getSeoKeywords } from "@/lib/seo-keywords.server";
+import { BUSINESS } from "@/lib/site.config";
+import { getSchemaToggles } from "@/lib/seo-manager";
 
 export const dynamic = "force-dynamic";
 
@@ -15,13 +18,16 @@ const pageTitle = "Hotel near Prem Mandir & ISKCON, Vrindavan | RK Residency";
 const pageDescription =
   "Clean, family-friendly rooms near Prem Mandir & ISKCON Vrindavan. Satvik breakfast included. Book direct.";
 
-export const metadata: Metadata = {
-  alternates: {
-    canonical: absUrl("/"),
-  },
-  openGraph: pageOpenGraph({ path: "/", title: pageTitle, description: pageDescription }),
-  twitter: pageTwitter({ title: pageTitle, description: pageDescription }),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  // DB-driven SEO: Admin → SEO Manager values override these code defaults.
+  return buildPageMetadata({
+    pageKey: "home",
+    path: "/",
+    fallbackTitle: pageTitle,
+    fallbackDescription: pageDescription,
+    fallbackImage: "/images/hero-vrindavan.webp",
+  });
+}
 
 export default async function HomeRoute() {
   // One-time swap of the fabricated demo reviews for the owner's REAL
@@ -62,25 +68,48 @@ export default async function HomeRoute() {
     where: { validUntil: { gte: new Date() } },
     orderBy: [{ featured: "desc" }, { validFrom: "asc" }],
   });
+  // Schema Management — Admin → SEO Manager → Schema toggles each JSON-LD
+  // block on/off (all default ON; missing rows change nothing).
+  const toggles = await getSchemaToggles();
   return (
     <>
       {/* Structured data — server-rendered into the initial HTML. Built from
           site.config + live room prices; never contains invented business data. */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(hotelJsonLd({
-          rooms,
-          rating: googleData?.rating && googleData.count
-            ? { value: googleData.rating, count: googleData.count }
-            : undefined,
-          keywords: seoKeywords,
-        })) }}
-      />
+      {toggles.schema_hotel_enabled && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(hotelJsonLd({
+            rooms,
+            rating: googleData?.rating && googleData.count
+              ? { value: googleData.rating, count: googleData.count }
+              // Verified Google Business Profile figures (site.config) — the
+              // AggregateRating in schema always matches what the hero shows.
+              : BUSINESS.rating.value && BUSINESS.rating.count
+                ? { value: BUSINESS.rating.value, count: BUSINESS.rating.count }
+                : undefined,
+            keywords: seoKeywords,
+          })) }}
+        />
+      )}
+      {toggles.schema_organization_enabled && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd()) }}
+        />
+      )}
+      {toggles.schema_website_enabled && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteJsonLd()) }}
+        />
+      )}
       {/* FAQPage built from the SAME data the FAQ section renders. */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(FAQS)) }}
-      />
+      {toggles.schema_faq_enabled && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(FAQS)) }}
+        />
+      )}
       <HomeClient
         initialRooms={rooms}
         initialLatestPosts={latestPosts}

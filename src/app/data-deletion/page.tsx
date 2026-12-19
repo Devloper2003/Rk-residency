@@ -1,18 +1,20 @@
 import { DataDeletionPage } from "@/components/rk/pages/DataDeletionPage";
 import type { Metadata } from "next";
-import { absUrl, pageOpenGraph, pageTwitter } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo-manager";
 
 const pageTitle = "Data Deletion Instructions — RK Residency Vrindavan";
 const pageDescription = "How to request deletion of your personal data collected by RK Residency Vrindavan — via email, phone or in person.";
 
-export const metadata: Metadata = {
-  title: pageTitle,
-  description: pageDescription,
-  alternates: { canonical: absUrl("/data-deletion") },
-  openGraph: pageOpenGraph({ path: "/data-deletion", title: pageTitle, description: pageDescription, image: "/images/hero-vrindavan.webp" }),
-  twitter: pageTwitter({ title: pageTitle, description: pageDescription, image: "/images/hero-vrindavan.webp" }),
-  robots: { index: true, follow: true },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  // DB-driven SEO: Admin → SEO Manager values override these code defaults.
+  return buildPageMetadata({
+    pageKey: "data-deletion",
+    path: "/data-deletion",
+    fallbackTitle: pageTitle,
+    fallbackDescription: pageDescription,
+    fallbackImage: "/images/hero-vrindavan.webp",
+  });
+}
 
 export default function DataDeletionRoute() {
   return <DataDeletionPage />;

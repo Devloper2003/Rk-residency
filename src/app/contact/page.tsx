@@ -1,17 +1,21 @@
 import { ContactPage } from "@/components/rk/pages/ContactPage";
 import type { Metadata } from "next";
-import { absUrl, pageOpenGraph, pageTwitter } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo-manager";
+
 
 const pageTitle = "Contact RK Residency | Hotel in Kailash Nagar, Vrindavan";
 const pageDescription = "RK Residency, Kailash Nagar, Vrindavan, Mathura, UP 281121. Concierge replies within 4 hours.";
 
-export const metadata: Metadata = {
-  title: pageTitle,
-  description: pageDescription,
-  alternates: { canonical: absUrl("/contact") },
-  openGraph: pageOpenGraph({ path: "/contact", title: pageTitle, description: pageDescription, image: "/images/hero-vrindavan.webp" }),
-  twitter: pageTwitter({ title: pageTitle, description: pageDescription, image: "/images/hero-vrindavan.webp" }),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  // DB-driven SEO: Admin → SEO Manager values override these code defaults.
+  return buildPageMetadata({
+    pageKey: "contact",
+    path: "/contact",
+    fallbackTitle: pageTitle,
+    fallbackDescription: pageDescription,
+    fallbackImage: "/images/hero-vrindavan.webp",
+  });
+}
 
 export default function ContactRoute() {
   return <ContactPage />;

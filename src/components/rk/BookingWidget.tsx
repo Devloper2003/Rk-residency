@@ -740,7 +740,7 @@ export function BookingWidget({ open, onOpenChange, preselectRoom, preselectPlan
                       {[
                         { id: "PREPAID" as const, label: "Prepaid", sub: "Pay 100% online now · UPI, cards, netbanking", flag: "⚡" },
                         { id: "PARTIAL_PAID" as const, label: "Partial Paid", sub: `Pay ${PARTIAL_PERCENT}% online now · balance at hotel`, flag: "💰" },
-                        { id: "PAY_AT_HOTEL" as const, label: "Pay at Hotel", sub: "Reserve now · pay 100% on arrival", flag: "🏨" },
+                        { id: "PAY_AT_HOTEL" as const, label: "Pay at Hotel", sub: "Reserve now · pay 100% on arrival by UPI, cash or card — no card needed to book", flag: "🏨" },
                       ].map((p) => (
                         <button
                           key={p.id}

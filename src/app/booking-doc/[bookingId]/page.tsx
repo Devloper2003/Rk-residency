@@ -2,8 +2,16 @@ import { db } from "@/lib/db";
 import { PrintButton } from "../PrintButton";
 import { modeLabel, paidAmountOf } from "@/lib/payment-modes";
 import type { ReactNode } from "react";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+
+// Guest booking documents (voucher / invoice) are private per-booking pages —
+// never indexable (SEO audit fix: they previously inherited indexable defaults).
+export const metadata: Metadata = {
+  title: "Booking Document — RK Residency",
+  robots: { index: false, follow: false, nocache: true },
+};
 
 /**
  * /booking-doc/[bookingId]?type=voucher|invoice

@@ -1,20 +1,23 @@
 import { OffersListPage } from "@/components/rk/pages/OffersPages";
 import { db } from "@/lib/db";
 import type { Metadata } from "next";
-import { absUrl, pageOpenGraph, pageTwitter } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo-manager";
 
 export const dynamic = "force-dynamic";
 
 const pageTitle = "Offers & Packages — RK Residency Vrindavan";
 const pageDescription = "Janmashtami Devotional Package, Holi Braj Experience, Stay 3 Pay 2 Pilgrim Saver. Sacred seasons, thoughtfully packaged at RK Residency.";
 
-export const metadata: Metadata = {
-  title: pageTitle,
-  description: pageDescription,
-  alternates: { canonical: absUrl("/offers") },
-  openGraph: pageOpenGraph({ path: "/offers", title: pageTitle, description: pageDescription, image: "/images/hero-vrindavan.webp" }),
-  twitter: pageTwitter({ title: pageTitle, description: pageDescription, image: "/images/hero-vrindavan.webp" }),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  // DB-driven SEO: Admin → SEO Manager values override these code defaults.
+  return buildPageMetadata({
+    pageKey: "offers",
+    path: "/offers",
+    fallbackTitle: pageTitle,
+    fallbackDescription: pageDescription,
+    fallbackImage: "/images/hero-vrindavan.webp",
+  });
+}
 
 export default async function OffersRoute() {
   // SSR the SAME room rows the homepage and /rooms render — the owner's rule

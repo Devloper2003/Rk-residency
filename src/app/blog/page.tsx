@@ -1,7 +1,7 @@
 import { BlogListPage } from "@/components/rk/pages/BlogPages";
 import { db } from "@/lib/db";
 import type { Metadata } from "next";
-import { absUrl, pageOpenGraph, pageTwitter } from "@/lib/seo";
+import { buildPageMetadata } from "@/lib/seo-manager";
 import { collectionPageJsonLd, breadcrumbJsonLd } from "@/lib/schema-org";
 import { publicPostWhere } from "@/lib/blog-utils";
 
@@ -11,13 +11,16 @@ export const dynamic = "force-dynamic";
 const pageTitle = "The Braj Journal | Vrindavan Temple Guides & Travel Tips";
 const pageDescription = "Temple guides, festival calendars and local tips from our resident scholars and concierge team.";
 
-export const metadata: Metadata = {
-  title: pageTitle,
-  description: pageDescription,
-  alternates: { canonical: absUrl("/blog") },
-  openGraph: pageOpenGraph({ path: "/blog", title: pageTitle, description: pageDescription, image: "/images/marigold-garland.webp" }),
-  twitter: pageTwitter({ title: pageTitle, description: pageDescription, image: "/images/marigold-garland.webp" }),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  // DB-driven SEO: Admin → SEO Manager values override these code defaults.
+  return buildPageMetadata({
+    pageKey: "blog",
+    path: "/blog",
+    fallbackTitle: pageTitle,
+    fallbackDescription: pageDescription,
+    fallbackImage: "/images/marigold-garland.webp",
+  });
+}
 
 export default async function BlogRoute() {
   // SSR: published posts are fetched on the server so titles, excerpts and

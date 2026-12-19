@@ -10,6 +10,7 @@ import { GoogleTagManager } from "@/components/rk/GoogleTagManager";
 import { GoogleAnalytics } from "@/components/rk/GoogleAnalytics";
 import { SITE_URL } from "@/lib/site.config";
 import { OG_IMAGE_DEFAULT, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from "@/lib/seo";
+import { getGlobalSeo } from "@/lib/seo-manager";
 import { GlobalBookingWidget } from "@/components/rk/GlobalBookingWidget";
 import { GlobalChrome } from "@/components/rk/GlobalChrome";
 import { ThemeProvider } from "@/components/rk/ThemeProvider";
@@ -47,79 +48,80 @@ const inter = Inter({
 });
 
 /**
- * Base metadata. `keywords` is injected per-request in generateMetadata()
- * from the admin-managed SEO keywords (Admin → SEO Keywords) so the owner
- * controls the live primary keywords — code only holds the fallback.
- * Since Nov 2026 each page can ALSO have its own admin-saved keyword set:
- * the middleware tags every request with x-rk-pathname, so the layout
- * resolves page-specific keywords first, then the global admin list.
+ * Root metadata — resolved PER REQUEST (force-dynamic) from two admin systems:
+ *  1. Global SEO (Admin → SEO Manager → Global): SiteSetting keys meta_title /
+ *     meta_description / og_image_url override the code defaults when saved.
+ *  2. Keywords (Admin → SEO Keywords): the middleware tags every request with
+ *     x-rk-pathname, so the layout resolves the page-specific keyword set
+ *     first, then the global admin list, then the code defaults.
+ * Canonicals are deliberately NOT set here — each route sets its own
+ * self-referencing canonical so no page inherits another page's canonical.
  */
-const baseMetadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: "Hotel near Prem Mandir & ISKCON, Vrindavan | RK Residency",
-  description:
-    "Clean, family-friendly rooms near Prem Mandir & ISKCON Vrindavan. Satvik breakfast included. Book direct.",
-  authors: [{ name: "RK Residency" }],
-  // NOTE: no site-wide canonical here. Canonicals are set PER PAGE
-  // (self-referencing, built from SITE_URL) in each route's metadata so no
-  // page ever inherits another page's canonical.
-  openGraph: {
-    title: "Hotel near Prem Mandir & ISKCON, Vrindavan | RK Residency",
-    description:
-      "Clean, family-friendly rooms near Prem Mandir & ISKCON Vrindavan. Satvik breakfast included. Book direct.",
-    url: "/",
-    siteName: "RK Residency",
-    locale: "en_IN",
-    type: "website",
-    images: [
-      {
-        // WhatsApp-safe JPEG cover — chat apps (WhatsApp/iMessage) do not
-        // render WebP previews, so og:image must always be a 1200x630 JPEG.
-        url: OG_IMAGE_DEFAULT,
-        width: OG_IMAGE_WIDTH,
-        height: OG_IMAGE_HEIGHT,
-        alt: "RK Residency — golden-hour view of Vrindavan temple skyline",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Hotel near Prem Mandir & ISKCON, Vrindavan | RK Residency",
-    description:
-      "Clean, family-friendly rooms near Prem Mandir & ISKCON Vrindavan. Satvik breakfast included. Book direct.",
-    images: [OG_IMAGE_DEFAULT],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-    icons: {
-    icon: "/uploads/rk-residency-vrindavan-logo.webp",
-    apple: "/uploads/rk-residency-vrindavan-logo.webp",
-  },
-};
-
 export async function generateMetadata(): Promise<Metadata> {
-  // Per-page admin-managed primary keywords: the middleware forwards the
-  // request pathname (x-rk-pathname), and getSeoKeywords resolves
-  //   page set (Admin → SEO Keywords → that page)
-  //   → global admin list → curated code defaults.
-  // Falls back to the global view when the header is missing (e.g. direct
-  // render without middleware) and to the defaults when the DB is down.
   let pathname: string | undefined;
   try {
     pathname = (await headers()).get("x-rk-pathname") || undefined;
   } catch {
     pathname = undefined;
   }
-  const { keywords } = await getSeoKeywords(pathname);
-  return { ...baseMetadata, keywords };
+  const [{ keywords }, g] = await Promise.all([
+    getSeoKeywords(pathname),
+    getGlobalSeo(),
+  ]);
+
+  // Real-claims canon (live-audited Dec 2026): title/description must stay
+  // truthful; admin Global SEO values override these code defaults when set.
+  const title = g.metaTitle || "Hotel near Prem Mandir & ISKCON, Vrindavan | RK Residency";
+  const description =
+    g.metaDescription ||
+    "Clean, family-friendly rooms near Prem Mandir & ISKCON Vrindavan. Satvik breakfast included. Book direct.";
+  const image = g.ogImage || OG_IMAGE_DEFAULT;
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    title,
+    description,
+    authors: [{ name: "RK Residency" }],
+    keywords,
+    openGraph: {
+      title,
+      description,
+      url: "/",
+      siteName: "RK Residency",
+      locale: "en_IN",
+      type: "website",
+      images: [
+        {
+          // WhatsApp-safe JPEG cover — chat apps (WhatsApp/iMessage) do not
+          // render WebP previews, so og:image must always be a 1200x630 JPEG.
+          url: image,
+          width: OG_IMAGE_WIDTH,
+          height: OG_IMAGE_HEIGHT,
+          alt: "RK Residency — golden-hour view of Vrindavan temple skyline",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image],
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
+    },
+    icons: {
+      icon: "/uploads/rk-residency-vrindavan-logo.webp",
+      apple: "/uploads/rk-residency-vrindavan-logo.webp",
+    },
+  };
 }
 
 export default async function RootLayout({
