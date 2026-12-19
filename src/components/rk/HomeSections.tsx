@@ -28,7 +28,7 @@ export function HomeSections({
   return (
     <>
       <Navbar onBookClick={onBook} />
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <Hero onBookClick={onBook} />
         <TrustBadges />
         <About />

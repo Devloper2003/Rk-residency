@@ -49,11 +49,11 @@ export const SEO_PAGES: SeoPageDef[] = [
     kind: "static",
     group: "Static Pages",
     label: "Homepage",
-    defaultTitle: "Hotel near Banke Bihari Mandir, Vrindavan | RK Residency",
+    defaultTitle: "Hotel near Prem Mandir & ISKCON, Vrindavan | RK Residency",
     defaultDescription:
-      "A peaceful, family-friendly stay 1.6 km from ISKCON Vrindavan. Satvik dining, serene rooms. Book direct for the best price.",
+      "Clean, family-friendly rooms near Prem Mandir & ISKCON Vrindavan. Satvik breakfast, serene AC rooms, honest direct-booking rates in Kailash Nagar, Vrindavan.",
     defaultImage: "/images/hero-vrindavan.webp",
-    defaultH1: "Hotel Near Banke Bihari Mandir, Vrindavan",
+    defaultH1: "Hotel Near Prem Mandir & ISKCON, Vrindavan",
   },
   {
     pageKey: "rooms",
@@ -191,6 +191,15 @@ export const SEO_PAGES: SeoPageDef[] = [
     label: "Data Deletion Policy",
     defaultTitle: "Data Deletion Policy | RK Residency Vrindavan",
     defaultDescription: "How to request deletion of your personal data held by RK Residency Vrindavan.",
+  },
+  {
+    pageKey: "editorial-policy",
+    path: "/editorial-policy",
+    kind: "static",
+    group: "Static Pages",
+    label: "Editorial Policy",
+    defaultTitle: "Editorial Policy | RK Residency Vrindavan",
+    defaultDescription: "How content on this site is written, reviewed and kept accurate — real data only, owner-reviewed.",
   },
 ];
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Clock, ArrowRight, ArrowLeft, Calendar, Tag, ListTree } from "lucide-react";
+import { Clock, ArrowRight, ArrowLeft, Calendar, Tag, ListTree, UserRound } from "lucide-react";
 import { PageShell } from "../PageShell";
 import { Reveal, Lotus } from "../Motifs";
 import { useRouter } from "@/lib/router";
@@ -268,8 +268,14 @@ export function BlogDetailPage({
         </div>
       </div>
 
-      {/* Meta */}
+      {/* Meta — visible author byline + dates are E-E-A-T trust signals
+          (SEOmator audit Dec 2026); the author is the hotel itself, which is
+          exactly who is accountable for the content. */}
       <div className="mb-8 flex flex-wrap items-center gap-4 font-display text-xs text-charcoal-soft">
+        <span className="inline-flex items-center gap-1.5">
+          <UserRound className="h-4 w-4 text-gold-deep" />
+          By RK Residency, Vrindavan
+        </span>
         {post.publishedAt && (
           <span className="inline-flex items-center gap-1.5">
             <Calendar className="h-4 w-4 text-gold-deep" />

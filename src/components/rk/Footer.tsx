@@ -34,6 +34,7 @@ const NAV_GROUPS = [
       { label: "Contact & Location", href: "/contact" },
       { label: "Braj Journal", href: "/blog" },
       { label: "Our Story", href: "/about" },
+      { label: "Editorial Policy", href: "/editorial-policy" },
     ],
   },
 ];
@@ -150,7 +151,11 @@ export function Footer() {
           <form onSubmit={onSubscribe} className="flex w-full flex-col gap-3 sm:flex-row sm:items-start">
             <div className="relative flex-1">
               <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ivory/50" />
+              <label htmlFor="newsletter-email" className="sr-only">
+                Email address for the newsletter
+              </label>
               <Input
+                id="newsletter-email"
                 type="email"
                 required
                 value={email}

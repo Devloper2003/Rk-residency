@@ -2,9 +2,9 @@
 
 import { useRef, useState, useEffect } from "react";
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
-import { CalendarDays, ChevronDown, MapPin, Star } from "lucide-react";
+import { CalendarDays, ChevronDown, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Diya } from "./Motifs";
+import { Diya, Stars } from "./Motifs";
 import { WeatherWidget } from "./WeatherWidget";
 import { useContentValue, parseJsonArray } from "@/lib/site-content";
 import { BUSINESS } from "@/lib/site.config";
@@ -235,11 +235,7 @@ export function Hero({ onBookClick }: { onBookClick: () => void }) {
           <div className="flex items-center gap-2">
             {ratingText && (
               <>
-                <div className="flex">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} className="h-4 w-4 fill-gold text-gold" />
-                  ))}
-                </div>
+                <Stars rating={5} sizePx={16} className="text-gold" label="Rated 5 on Google" />
                 <span className="text-sm font-medium text-ivory/90">
                   {ratingText}
                 </span>
@@ -296,18 +292,25 @@ export function Hero({ onBookClick }: { onBookClick: () => void }) {
         </motion.div>
       </motion.button>
 
-      {/* Slider navigation dots */}
+      {/* Slider navigation dots — 44px touch targets (a11y audit: the old
+          bare 8px dot was the page's single sub-44px interactive element;
+          the visible pill stays small, the hit area is thumb-sized). */}
       {allImages.length > 1 && (
-        <div className="absolute bottom-24 left-1/2 z-50 flex -translate-x-1/2 gap-2">
+        <div className="absolute bottom-24 left-1/2 z-50 flex -translate-x-1/2 gap-1">
           {allImages.map((_, i) => (
             <button
               key={i}
               onClick={() => setCurrentSlide(i)}
-              className={`h-2 rounded-full transition-all duration-300 ${
-                i === currentSlide ? "w-8 bg-gold" : "w-2 bg-ivory/40 hover:bg-ivory/70"
-              }`}
+              className="grid h-11 w-11 place-items-center"
               aria-label={`Go to slide ${i + 1}`}
-            />
+              aria-current={i === currentSlide}
+            >
+              <span
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  i === currentSlide ? "w-8 bg-gold" : "w-2 bg-ivory/40 hover:bg-ivory/70"
+                }`}
+              />
+            </button>
           ))}
         </div>
       )}

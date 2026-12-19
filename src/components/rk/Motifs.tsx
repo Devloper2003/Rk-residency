@@ -121,7 +121,11 @@ export function Diya({ className = "", size = 40 }: { className?: string; size?:
   );
 }
 
-/** Lotus line-art motif — used as section ornament. */
+/** Lotus line-art motif — used as section ornament.
+ * SEO audit fix (Dec 2026): renders a single <use> reference into the shared
+ * IconSprite defs instead of inlining 6 path nodes per instance — the lotus
+ * appeared 53× on the homepage (~50KB + ~320 DOM nodes of duplicated markup).
+ */
 export function Lotus({ className = "", size = 28 }: { className?: string; size?: number }) {
   return (
     <svg
@@ -132,13 +136,129 @@ export function Lotus({ className = "", size = 28 }: { className?: string; size?
       className={className}
       aria-hidden="true"
     >
-      <g stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M32 4 C28 14 28 24 32 34 C36 24 36 14 32 4 Z" fill="currentColor" fillOpacity="0.15" />
-        <path d="M32 10 C22 14 14 22 12 32 C22 32 30 30 32 26" fill="currentColor" fillOpacity="0.1" />
-        <path d="M32 10 C42 14 50 22 52 32 C42 32 34 30 32 26" fill="currentColor" fillOpacity="0.1" />
-        <path d="M32 18 C20 22 12 28 10 36 C22 36 30 34 32 30" />
-        <path d="M32 18 C44 22 52 28 54 36 C42 36 34 34 32 30" />
-      </g>
+      <use href="#rk-lotus" />
+    </svg>
+  );
+}
+
+/**
+ * Shared SVG sprite definitions — rendered ONCE in the root layout so every
+ * icon on the site can reference it via <use href="#rk-*">. This removes
+ * hundreds of duplicated <path> nodes from the initial HTML (SEOmator audit
+ * Dec 2026: 312 inline SVGs = 171KB of a 389KB page).
+ * Keep width/height 0 (not display:none) — display:none breaks <use> in
+ * some engines; a zero-size absolutely-positioned svg is invisible but the
+ * defs stay referencable.
+ */
+export function IconSprite() {
+  return (
+    <svg
+      width={0}
+      height={0}
+      style={{ position: "absolute" }}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <symbol id="rk-lotus" viewBox="0 0 64 40">
+          <g stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M32 4 C28 14 28 24 32 34 C36 24 36 14 32 4 Z" fill="currentColor" fillOpacity="0.15" />
+            <path d="M32 10 C22 14 14 22 12 32 C22 32 30 30 32 26" fill="currentColor" fillOpacity="0.1" />
+            <path d="M32 10 C42 14 50 22 52 32 C42 32 34 30 32 26" fill="currentColor" fillOpacity="0.1" />
+            <path d="M32 18 C20 22 12 28 10 36 C22 36 30 34 32 30" />
+            <path d="M32 18 C44 22 52 28 54 36 C42 36 34 34 32 30" />
+          </g>
+        </symbol>
+        <symbol id="rk-star" viewBox="0 0 24 24">
+          <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.123 2.123 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />
+        </symbol>
+        <symbol id="rk-quote" viewBox="0 0 24 24">
+          <path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" />
+          <path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" />
+        </symbol>
+        <symbol id="rk-badge-check" viewBox="0 0 24 24">
+          <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" />
+          <path d="m9 12 2 2 4-4" />
+        </symbol>
+      </defs>
+    </svg>
+  );
+}
+
+/** Generic icon that references a sprite symbol (#rk-*). */
+export function SpriteIcon({
+  id,
+  className = "",
+  label,
+}: {
+  id: string;
+  className?: string;
+  label?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+    >
+      <use href={`#${id}`} />
+    </svg>
+  );
+}
+
+/**
+ * Static 5-star rating row as ONE svg — replaces the previous 5 separate
+ * lucide <Star> svgs per rating (90 stars were inlined on the homepage by
+ * the review marquee alone). Visual spacing mirrors the old flex gap-1.
+ */
+export function Stars({
+  rating,
+  max = 5,
+  sizePx = 16,
+  filledClass = "fill-gold text-gold",
+  emptyClass = "text-charcoal/20",
+  className = "",
+  label,
+}: {
+  rating: number;
+  max?: number;
+  sizePx?: number;
+  filledClass?: string;
+  emptyClass?: string;
+  className?: string;
+  label?: string;
+}) {
+  return (
+    <svg
+      viewBox={`0 0 ${max * 28} 24`}
+      height={sizePx}
+      width={Math.round((max * 28 / 24) * sizePx)}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      role="img"
+      aria-label={label ?? `Rated ${rating} out of ${max} stars`}
+    >
+      {Array.from({ length: max }).map((_, i) => (
+        <use
+          key={i}
+          href="#rk-star"
+          x={i * 28}
+          width={24}
+          height={24}
+          className={i < rating ? filledClass : emptyClass}
+        />
+      ))}
     </svg>
   );
 }

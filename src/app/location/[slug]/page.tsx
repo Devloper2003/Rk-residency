@@ -83,7 +83,7 @@ export default async function LocationLandingPage({ params }: { params: Promise<
   const distances = Object.values(BUSINESS.distances).filter((d) => d.km && d.time);
 
   return (
-    <main className="min-h-screen bg-ivory text-charcoal">
+    <main id="main-content" className="min-h-screen bg-ivory text-charcoal">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

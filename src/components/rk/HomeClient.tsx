@@ -125,7 +125,7 @@ export function HomeClient({ initialRooms, initialLatestPosts = [], initialRevie
       <ScrollProgress />
       <Navbar onBookClick={openBookingCb} />
 
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <Hero onBookClick={openBookingCb} />
         <TrustBadges />
         <About roomsTotal={roomsTotal} />

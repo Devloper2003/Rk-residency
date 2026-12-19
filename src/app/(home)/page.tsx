@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 
 const pageTitle = "Hotel near Prem Mandir & ISKCON, Vrindavan | RK Residency";
 const pageDescription =
-  "Clean, family-friendly rooms near Prem Mandir & ISKCON Vrindavan. Satvik breakfast included. Book direct.";
+  "Clean, family-friendly rooms near Prem Mandir & ISKCON Vrindavan. Satvik breakfast, serene AC rooms, honest direct-booking rates in Kailash Nagar, Vrindavan.";
 
 export async function generateMetadata(): Promise<Metadata> {
   // DB-driven SEO: Admin → SEO Manager values override these code defaults.

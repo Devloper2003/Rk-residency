@@ -13,6 +13,7 @@ import { OG_IMAGE_DEFAULT, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from "@/lib/seo";
 import { getGlobalSeo } from "@/lib/seo-manager";
 import { GlobalBookingWidget } from "@/components/rk/GlobalBookingWidget";
 import { GlobalChrome } from "@/components/rk/GlobalChrome";
+import { IconSprite } from "@/components/rk/Motifs";
 import { ThemeProvider } from "@/components/rk/ThemeProvider";
 import { SiteContentProvider } from "@/lib/site-content";
 import { db } from "@/lib/db";
@@ -71,10 +72,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
   // Real-claims canon (live-audited Dec 2026): title/description must stay
   // truthful; admin Global SEO values override these code defaults when set.
+  // Description length 157 chars — SEOmator recommends 120-160.
   const title = g.metaTitle || "Hotel near Prem Mandir & ISKCON, Vrindavan | RK Residency";
   const description =
     g.metaDescription ||
-    "Clean, family-friendly rooms near Prem Mandir & ISKCON Vrindavan. Satvik breakfast included. Book direct.";
+    "Clean, family-friendly rooms near Prem Mandir & ISKCON Vrindavan. Satvik breakfast, serene AC rooms, honest direct-booking rates in Kailash Nagar, Vrindavan.";
   const image = g.ogImage || OG_IMAGE_DEFAULT;
 
   return {
@@ -114,7 +116,6 @@ export async function generateMetadata(): Promise<Metadata> {
         index: true,
         follow: true,
         "max-image-preview": "large",
-        "max-snippet": -1,
       },
     },
     icons: {
@@ -142,10 +143,28 @@ export default async function RootLayout({
   }
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Preconnect to the tag manager origin — SEO audit: render-blocking
+            resources warn about a missing preconnect for googletagmanager. */}
+        <link rel="preconnect" href="https://www.googletagmanager.com" />
+        <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+      </head>
       <body
         suppressHydrationWarning
         className={`${playfair.variable} ${cormorant.variable} ${inter.variable} antialiased bg-ivory text-charcoal font-sans`}
              >
+        {/* Shared SVG sprite defs — every Lotus/Star/Quote/BadgeCheck on the
+            site references these via <use>, saving ~120KB of duplicated
+            inline SVG markup on the homepage (SEO audit Dec 2026). */}
+        <IconSprite />
+        {/* Accessibility: skip-to-content as the FIRST focusable element.
+            #main-content is set on each route's <main> landmark. */}
+        <a
+          href="#main-content"
+          className="sr-only z-[200] rounded-lg bg-teal px-4 py-2 font-display text-sm font-semibold text-ivory focus:not-sr-only focus:absolute focus:left-4 focus:top-4"
+        >
+          Skip to content
+        </a>
         {/* Google Tag Manager (noscript) — per GTM spec this must be the FIRST
             element inside <body>, right after the opening tag. */}
         <noscript>

@@ -3,9 +3,8 @@ import { createPortal } from "react-dom";
 
 import { useContentValue } from "@/lib/site-content";
 import { realDistanceCopy } from "@/lib/copy-normalize";
-import { motion } from "framer-motion";
-import { Star, BadgeCheck, Quote, ExternalLink, ChevronDown, X } from "lucide-react";
-import { Reveal, Lotus, SectionDivider } from "./Motifs";
+import { ExternalLink, ChevronDown, X } from "lucide-react";
+import { Reveal, Lotus, SectionDivider, Stars, SpriteIcon } from "./Motifs";
 import { BUSINESS } from "@/lib/site.config";
 import type { GoogleReviewsData } from "@/lib/google-reviews";
 
@@ -19,7 +18,13 @@ export type Review = {
   source: string; // DIRECT | GOOGLE | TRIPADVISOR (DB stores a plain string)
   verified: boolean;
   avatarUrl?: string | null; // reviewer photo — shown when the owner adds one
+  createdAt?: string | Date | null; // review date — E-E-A-T signal (real data only)
 };
+
+// SEO audit (Dec 2026): DOM size — cap the marquee at the 8 most recent
+// reviews per half. All reviews remain on their pages/Google; the homepage
+// shows a rotating window instead of every row twice.
+const MAX_MARQUEE_REVIEWS = 8;
 
 const SOURCE_LABEL: Record<Review["source"], string> = {
   DIRECT: "RK Residency",
@@ -43,7 +48,23 @@ const SOURCE_COLOR: Record<Review["source"], string> = {
  * opens the full review in a modal, so no card ever grows tall and breaks
  * the row's uniform look.
  */
-function ReviewCard({ r, onViewMore }: { r: Review; onViewMore: (r: Review) => void }) {
+function reviewDate(r: Review): string | null {
+  if (!r.createdAt) return null;
+  const d = typeof r.createdAt === "string" ? new Date(r.createdAt) : r.createdAt;
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleDateString("en-IN", { month: "short", year: "numeric" });
+}
+
+function ReviewCard({
+  r,
+  onViewMore,
+  decorative = false,
+}: {
+  r: Review;
+  onViewMore: (r: Review) => void;
+  /** true for the marquee's duplicated half: hidden from a11y tree + focus. */
+  decorative?: boolean;
+}) {
   const bodyRef = useRef<HTMLParagraphElement>(null);
   const [clipped, setClipped] = useState(false);
 
@@ -70,26 +91,20 @@ function ReviewCard({ r, onViewMore }: { r: Review; onViewMore: (r: Review) => v
   }, [r.body]);
 
   return (
-    <article className="mx-3 flex h-[350px] w-[320px] shrink-0 flex-col rounded-3xl border border-charcoal/10 bg-white p-6 shadow-sm sm:w-[380px]">
+    <article
+      aria-hidden={decorative || undefined}
+      className="mx-3 flex h-[350px] w-[320px] shrink-0 flex-col rounded-3xl border border-charcoal/10 bg-white p-6 shadow-sm sm:w-[380px]"
+    >
       <div className="mb-3 flex items-center justify-between">
-        <div className="flex">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Star
-              key={i}
-              className={`h-4 w-4 ${
-                i < r.rating ? "fill-gold text-gold" : "text-charcoal/20"
-              }`}
-            />
-          ))}
-        </div>
+        <Stars rating={r.rating} sizePx={16} className="shrink-0" label={`${r.rating} star review`} />
         <span
           className={`rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider ${SOURCE_COLOR[r.source] || "bg-teal/10 text-teal"}`}
         >
           {SOURCE_LABEL[r.source] || "Verified stay"}
         </span>
       </div>
-      <Quote className="h-6 w-6 shrink-0 text-gold/40" />
-      <h4 className="mt-2 line-clamp-2 font-serif text-lg font-semibold leading-snug text-charcoal">{r.title}</h4>
+      <SpriteIcon id="rk-quote" className="h-6 w-6 shrink-0 text-gold/40" />
+      <h3 className="mt-2 line-clamp-2 font-serif text-lg font-semibold leading-snug text-charcoal">{r.title}</h3>
       <p
         ref={bodyRef}
         className="mt-2 line-clamp-4 font-display text-sm leading-relaxed text-charcoal-soft"
@@ -100,6 +115,7 @@ function ReviewCard({ r, onViewMore }: { r: Review; onViewMore: (r: Review) => v
         <button
           type="button"
           onClick={() => onViewMore(r)}
+          tabIndex={decorative ? -1 : undefined}
           className="mt-1.5 inline-flex w-fit items-center gap-1 font-display text-xs font-bold uppercase tracking-wider text-teal transition-opacity hover:opacity-75"
         >
           View more
@@ -128,12 +144,13 @@ function ReviewCard({ r, onViewMore }: { r: Review; onViewMore: (r: Review) => v
               {r.guestName}
             </span>
             {r.verified && (
-              <BadgeCheck className="h-4 w-4 text-teal" aria-label="Verified stay" />
+              <SpriteIcon id="rk-badge-check" className="h-4 w-4 text-teal" label="Verified stay" />
             )}
           </div>
           <div className="font-display text-xs text-charcoal-soft">
             {r.guestLocation || "Verified guest"}
             {r.verified && " · Verified stay"}
+            {reviewDate(r) && ` · ${reviewDate(r)}`}
           </div>
         </div>
       </div>
@@ -179,31 +196,22 @@ function ReviewModal({ r, onClose }: { r: Review; onClose: () => void }) {
           type="button"
           onClick={onClose}
           aria-label="Close review"
-          className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-charcoal/5 text-charcoal transition-colors hover:bg-charcoal/10"
+          className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-charcoal/5 text-charcoal transition-colors hover:bg-charcoal/10"
         >
           <X className="h-4 w-4" />
         </button>
         <div className="mb-3 flex items-center justify-between gap-3 pr-10">
-          <div className="flex">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Star
-                key={i}
-                className={`h-4 w-4 ${
-                  i < r.rating ? "fill-gold text-gold" : "text-charcoal/20"
-                }`}
-              />
-            ))}
-          </div>
+          <Stars rating={r.rating} sizePx={16} className="shrink-0" label={`${r.rating} star review`} />
           <span
             className={`rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider ${SOURCE_COLOR[r.source] || "bg-teal/10 text-teal"}`}
           >
             {SOURCE_LABEL[r.source] || "Verified stay"}
           </span>
         </div>
-        <Quote className="h-6 w-6 text-gold/40" />
-        <h4 className="mt-2 font-serif text-xl font-semibold leading-snug text-charcoal">
+        <SpriteIcon id="rk-quote" className="h-6 w-6 text-gold/40" />
+        <h3 className="mt-2 font-serif text-xl font-semibold leading-snug text-charcoal">
           {r.title}
-        </h4>
+        </h3>
         <p className="mt-3 whitespace-pre-line font-display text-sm leading-relaxed text-charcoal-soft">
           {r.body}
         </p>
@@ -229,12 +237,13 @@ function ReviewModal({ r, onClose }: { r: Review; onClose: () => void }) {
                 {r.guestName}
               </span>
               {r.verified && (
-                <BadgeCheck className="h-4 w-4 text-teal" aria-label="Verified stay" />
+                <SpriteIcon id="rk-badge-check" className="h-4 w-4 text-teal" label="Verified stay" />
               )}
             </div>
             <div className="font-display text-xs text-charcoal-soft">
               {r.guestLocation || "Verified guest"}
               {r.verified && " · Verified stay"}
+              {reviewDate(r) && ` · ${reviewDate(r)}`}
             </div>
           </div>
         </div>
@@ -318,11 +327,7 @@ export function Testimonials({
         <div className="bg-yamuna-ripple pointer-events-none absolute inset-0 opacity-25" />
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent" />
         <div className="relative mx-auto flex max-w-3xl flex-col items-center gap-4 px-4 text-center">
-          <div className="flex items-center gap-1">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Star key={i} className="h-5 w-5 fill-gold text-gold" />
-            ))}
-          </div>
+          <Stars rating={5} sizePx={20} className="text-gold" label="5 star rated on Google" />
           <div className="font-serif text-xl font-semibold sm:text-2xl">
             {googleData
               ? `${parseFloat(googleData.rating).toFixed(1)} / 5 on Google`
@@ -347,8 +352,10 @@ export function Testimonials({
     );
   }
 
-  // Duplicate for infinite marquee
-  const doubled = [...reviews, ...reviews];
+  // Duplicate for infinite marquee (second half is decorative: aria-hidden +
+  // no focusable children — it exists only so the CSS scroll loop is seamless).
+  const shown = reviews.slice(0, MAX_MARQUEE_REVIEWS);
+  const doubled = [...shown, ...shown];
 
   return (
     <section
@@ -379,11 +386,7 @@ export function Testimonials({
             {tRating && (
               <div className="mt-6 flex flex-wrap items-center justify-center gap-6">
                 <div className="flex items-center gap-2">
-                  <div className="flex">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className="h-5 w-5 fill-gold text-gold" />
-                    ))}
-                  </div>
+                  <Stars rating={5} sizePx={20} className="text-gold" label="5 stars" />
                   <span className="font-serif text-2xl font-bold">{tRating}</span>
                   <span className="font-display text-sm text-ivory/70">/ 5</span>
                 </div>
@@ -408,7 +411,12 @@ export function Testimonials({
 
           <div className="flex w-max animate-[marquee_48s_linear_infinite] gap-0 will-change-transform hover:[animation-play-state:paused]">
             {doubled.map((r, i) => (
-              <ReviewCard key={`${r.id}-${i}`} r={r} onViewMore={setModalReview} />
+              <ReviewCard
+                key={`${r.id}-${i}`}
+                r={r}
+                onViewMore={setModalReview}
+                decorative={i >= shown.length}
+              />
             ))}
           </div>
         </div>
