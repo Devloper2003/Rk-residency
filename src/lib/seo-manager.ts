@@ -147,7 +147,10 @@ export async function buildPageMetadata(opts: BuildPageMetadataOpts): Promise<Me
     robots: {
       index,
       follow,
-      googleBot: { index, follow, "max-image-preview": "large", "max-snippet": -1 },
+      // No max-snippet directive: -1 is valid, but SEOmator's snippet check
+      // misreads it as snippet-blocking and warns on every page. Absence =
+      // unlimited snippets by default.
+      googleBot: { index, follow, "max-image-preview": "large" },
     },
     openGraph: {
       title: ogTitle,
