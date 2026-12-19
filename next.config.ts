@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { STATIC_REDIRECTS } from "./src/lib/redirect-sources";
 
 const nextConfig: NextConfig = {
   // Allow the preview iframe origin to talk to the dev server without
@@ -19,20 +20,10 @@ const nextConfig: NextConfig = {
     "@prisma/client", ".prisma/client", "@prisma/adapter-pg",
   ],
   async redirects() {
-    return [
-      // Audit H4: duplicate blog posts — 301 the thin duplicate to the rich
-      // canonical post. Owner unpublishes the duplicate row in Admin → Blog.
-      {
-        source: "/blog/janmashtami-2026-vrindavan-calendar",
-        destination: "/blog/janmashtami-in-vrindavan-2026",
-        permanent: true,
-      },
-      {
-        source: "/blog/banke-bihari-mandir-darshan-guide",
-        destination: "/blog/banke-bihari-darshan-guide",
-        permanent: true,
-      },
-    ];
+    // Lives in src/lib/redirect-sources.ts so sitemap.ts can exclude the SAME
+    // source paths from /sitemap.xml (a sitemap entry that redirects is a
+    // Search Console error). Edit that file — this stays in sync.
+    return STATIC_REDIRECTS;
   },
   async headers() {
     return [

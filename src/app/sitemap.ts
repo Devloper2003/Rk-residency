@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { SITE_URL } from "@/lib/site.config";
 import { publicPostWhere } from "@/lib/blog-utils";
 import { SEO_PAGES, EXPERIENCE_SLUGS } from "@/lib/seo-pages";
+import { STATIC_REDIRECT_SOURCE_PATHS } from "@/lib/redirect-sources";
 
 export const dynamic = "force-dynamic";
 
@@ -15,10 +16,13 @@ export const dynamic = "force-dynamic";
  * is EXCLUDED here automatically, so a noindex page can never appear in the
  * sitemap (Google flags that contradiction). Expired offers are excluded too.
  *
- * Redirect integration: any URL that is the SOURCE of an active RedirectRule
- * is EXCLUDED too — a sitemap entry that 301/302s to another URL is flagged
- * by Google Search Console ("Submitted URL redirected") and wastes crawl
- * budget. The TARGET of the rule is what search engines should see here.
+ * Redirect integration: any URL that redirects elsewhere is EXCLUDED —
+ * a sitemap entry that 301/302/308s to another URL is flagged by Google
+ * Search Console ("Submitted URL redirected") and wastes crawl budget.
+ * The TARGET of the rule is what search engines should see here. Both
+ * redirect families are covered:
+ *   • STATIC_REDIRECTS from next.config.ts (src/lib/redirect-sources.ts)
+ *   • admin-managed RedirectRule rows (SEO Manager → Redirects)
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_URL;
@@ -35,8 +39,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const indexable = (pageKey: string) => seoRows.get(pageKey)?.robotsIndex !== false;
 
   // Paths that now 301/302 elsewhere (graceful when table absent) — a sitemap
-  // must never list a redirected URL, only its final destination.
-  const redirectedPaths = new Set<string>();
+  // must never list a redirected URL, only its final destination. This covers
+  // BOTH redirect families: the static next.config redirects (edge 308s) and
+  // the admin-managed RedirectRule rows.
+  const redirectedPaths = new Set<string>(STATIC_REDIRECT_SOURCE_PATHS);
   try {
     const rules = await db.redirectRule.findMany({
       where: { isActive: true },
@@ -44,7 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
     for (const r of rules) redirectedPaths.add(r.sourcePath.replace(/\/+$/, "") || "/");
   } catch {
-    /* table not migrated yet — nothing is redirected */
+    /* table not migrated yet — only the static redirects apply */
   }
   const notRedirected = (path: string) => !redirectedPaths.has(path.replace(/\/+$/, "") || "/");
 
