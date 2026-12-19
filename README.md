@@ -282,3 +282,53 @@ listing URLs.
       “Request indexing” for the homepage, `/rooms`, `/contact` and one blog
       post; submit `/sitemap.xml`; validate Hotel + FAQ schema in the
       Rich Results Test; check mobile score in PageSpeed Insights.
+
+## SEO Manager (database-driven on-page SEO)
+
+Admin → **SEO Manager** (Content group) manages every public page's metadata
+from the database — no rebuild needed, values go live on the next request
+(all pages are `force-dynamic`).
+
+### What it manages
+
+- **Pages** — per-page editor with 14 fields: SEO Title, Meta Description,
+  Focus Keywords, Secondary Keywords, Custom H1, Canonical URL, Index/Noindex,
+  Follow/Nofollow, OG Title/Description/Image, Twitter Card Image, Image Alt
+  Text. Groups: Static Pages · Rooms · Blog · Offers · Experiences · Locations.
+  Each editor shows a Google search preview, character counters and validation
+  warnings. Admin values override the code defaults; a missing/empty row falls
+  back to the code default, so the table can start empty.
+- **Global SEO** — site-wide default title / description / OG image
+  (SiteSetting keys `meta_title`, `meta_description`, `og_image_url`).
+- **Schema Management** — toggles for Hotel, Organization, WebSite, FAQPage,
+  BlogPosting and WebPage JSON-LD blocks (all default ON).
+- **Redirects** — 301/302 rules stored in the `RedirectRule` table, applied by
+  the edge middleware (5-minute in-memory cache, chain depth 3, loops resolved
+  to no redirect; `/api/*`, `/_next/*` and webhooks never redirected).
+- **Audit Dashboard** — missing/duplicate titles & descriptions, missing H1,
+  missing alt text, missing/invalid canonical, invalid schema, broken internal
+  links, noindex pages listed in the sitemap, redirect chains.
+
+### How the metadata resolves (per request)
+
+1. `SeoMeta` row for the page (`pageKey` like `room:deluxe-room`, `blog:slug`)
+   — admin-saved values win.
+2. Code fallback per route (`src/lib/seo-pages.ts` or the route's own
+   fallbacks). Everything canonicalizes to itself from `SITE_URL`.
+3. Drafts and scheduled blog posts are forced `noindex`; `robotsIndex=false`
+   also removes a page from `/sitemap.xml` automatically.
+
+### Deployment (owner, once per environment)
+
+1. `npm ci` (lockfile now matches package.json — includes
+   `@opennextjs/cloudflare`, `@neondatabase/serverless`, `@prisma/adapter-neon`).
+2. `npm run db:push` — creates the additive `SeoMeta` + `RedirectRule`
+   tables. Both are new tables with no backfill: **no row = exactly the
+   previous behaviour**, nothing existing is touched or deleted.
+3. Deploy. No env changes are required — `SITE_URL` already drives canonicals,
+   sitemap and redirects.
+4. Optional content sync (production DATABASE_URL):
+   `DATABASE_URL="postgresql://…" bun run scripts/sync-seo-content.ts`
+   — idempotent, update-in-place, writes only the owner-approved truthful
+   copy (hero line, about stats 22 rooms / 4.8 · 974 reviews, footer,
+   address, room taglines, offer validity).
