@@ -447,3 +447,12 @@ Stage Summary:
 - sync-real-claims-content.ts v4: + hero.background_alt row, + about.closing_attribution heal, patchTeam Shailedra, room tagline fix, room price floor, plan floor, pilgrim offer 2099. Header changelog item 8.
 - tsc 0 errors; next build (webpack) ALL ROUTES OK. Owner run (unchanged one-liner, NOW ALSO fixes rooms/plans/offers at source): DATABASE_URL="postgresql://…" bun run scripts/sync-real-claims-content.ts
 - Owner-side pending: (1) upar wala sync run, (2) site redeploy (naya bundle tab tak live nahi), (3) Search Console + Google Business Profile + website — naam/address/phone BILKUL ek jaisa (NAP), (4) Admin → SEO keywords page me heritage/Yamuna keywords check (sync v3 already swaped defaults), (5) rate verify: kisi category ki asli rate ₹1,500 se alag ho to Admin me set karo.
+
+## 2026-12-20 — SEO Manager "Audit failed" toast FIXED (d909580, pushed)
+
+Owner screenshot: SEO Manager → Run SEO audit → red "Audit failed" toast.
+- ROOT CAUSE: audit engine (~16 DB queries, sabse zyada kisi bhi admin endpoint me) ek single try/catch me tha — ek bhi transient Neon/transport failure ya unmigrated table pura audit 500 kar deta tha. Overview tab pehle se per-query resilient tha (7c1cb93), audit route me wohi fix miss ho gaya tha.
+- FIX: har DB-reading step ab independently degrade hota hai (collectPages per-group, media-alt counts, broken-links scan, redirect health) — fail hua step warning issue ban ke dikhta hai STEP + REAL ERROR ke saath, baaki audit complete rehta hai. Last-resort catch bhi ab real reason return karta hai (toast actionable).
+- Repo RENAME ho gaya: Devloper2003/Rk-residency-final → Devloper2003/Rk-residency (GitHub redirect pe push OK tha; remote URL ab canonical). User PAT valid mila (API 200) — remote URL me wahi lagaya, purana embedded token 401 tha.
+- tsc 0 errors; eslint clean; full build (next + opennextjs-cloudflare) OK.
+- Owner action: deploy ke baad SEO Manager → Run SEO audit dobara chalao. Agar ab bhi koi "check could not run" warning aaye to usme exact DB error likha hoga (e.g. column missing) → us hisaab se `prisma db push` chalana.
