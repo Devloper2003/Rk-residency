@@ -456,3 +456,14 @@ Owner screenshot: SEO Manager → Run SEO audit → red "Audit failed" toast.
 - Repo RENAME ho gaya: Devloper2003/Rk-residency-final → Devloper2003/Rk-residency (GitHub redirect pe push OK tha; remote URL ab canonical). User PAT valid mila (API 200) — remote URL me wahi lagaya, purana embedded token 401 tha.
 - tsc 0 errors; eslint clean; full build (next + opennextjs-cloudflare) OK.
 - Owner action: deploy ke baad SEO Manager → Run SEO audit dobara chalao. Agar ab bhi koi "check could not run" warning aaye to usme exact DB error likha hoga (e.g. column missing) → us hisaab se `prisma db push` chalana.
+
+## 2026-12-20 — "Save failed" EVERYWHERE root-caused + fixed (019ff09, pushed)
+
+Owner screenshot: SEO Manager edit → "Save failed". User: "kisi bhi kaam mai save failed na ho" — systemic scan + fix.
+- CAUSE 1: ~66 admin mutations write AuditLog INSIDE the main try/catch — AuditLog table missing in prod (schema drift; models shipped 135c772, owner never ran db push) → har save 500 even when the main write succeeded. Audit failed (pichla fix) bhi isi family ka tha.
+- CAUSE 2: SeoMeta/RedirectRule/MediaAsset/BlogPost.coverAlt khud missing/mis-drifted → actual writes bhi fail.
+- FIX 1 (db.ts): auditLog WRITE methods ab proxy level par non-fatal — failure sirf Workers Logs me, audited operation hamesha chalta hai. Reads normal retry.
+- FIX 2 (NEW src/lib/admin-schema-ensure.ts): verifyAdmin (har admin route ka chokepoint) once-per-isolate information_schema probe karta hai; kuch bhi missing ho to idempotent CREATE TABLE IF NOT EXISTS / ADD COLUMN IF NOT EXISTS / CREATE UNIQUE INDEX DDL (schema.prisma mirror) chalata hai. Synced DB = 1 cheap probe, zero DDL. prisma db push ab bhi source of truth.
+- FIX 3: 15 admin routes ke 30 blindfolded "Save failed"-type catches ab errReason(e) ke saath REAL DB reason dikhate hain (toast actionable).
+- tsc 0; eslint clean; full build OK.
+- Owner action: deploy ke baad koi bhi tab me save karo — ab chalega. Ek baar `DATABASE_URL="postgresql://…" npx prisma db push` chala dena recommended (full reconciliation; ensure-module ke baad ye no-op hona chahiye).
