@@ -138,6 +138,38 @@ const NO_RETRY_PROPS = new Set(['$transaction', '$extends', '$on', '$connect', '
  * the call goes through a delegate (e.g. room.findMany → prop='room',
  * method='findMany').
  */
+/**
+ * NON-FATAL WRAPPER (auditLog writes only): the AuditLog entry is auxiliary
+ * bookkeeping — it must NEVER be able to fail the business operation it
+ * records. Before this wrapper, ~66 admin save paths did
+ * `await db.auditLog.create(...)` INSIDE their main try/catch, so a missing
+ * "AuditLog" table (schema drift: prisma db push never run after the model
+ * shipped) or any transient error 500ed the WHOLE save — the owner just saw
+ * a bare "Save failed" toast on rooms, offers, blog, SEO, … everywhere.
+ * Writes still ride the retryable path above; only the final failure is
+ * swallowed (logged to Workers Logs instead of thrown).
+ */
+function makeNonFatal(prop: string | symbol, method: string | symbol) {
+  return async (...args: unknown[]): Promise<unknown> => {
+    try {
+      const c = getDb() as unknown as Record<PropertyKey, unknown>
+      const owner = c[prop] as object | undefined
+      const fn = (owner as Record<PropertyKey, unknown> | undefined)?.[method] as
+        | ((...a: unknown[]) => Promise<unknown>)
+      if (typeof fn !== 'function') return null
+      return await fn.apply(owner, args)
+    } catch (e) {
+      const msg = e instanceof Error ? `${e.name}: ${e.message}` : String(e)
+      console.error(`[db] non-fatal ${String(prop)}.${String(method)} failed (main operation continues): ${msg}`)
+      return null
+    }
+  }
+}
+
+/** auditLog members whose failures must never propagate to the caller. */
+const NON_FATAL_MODELS = new Set(['auditLog'])
+const NON_FATAL_WRITE_METHODS = new Set(['create', 'createMany', 'update', 'updateMany', 'upsert', 'delete', 'deleteMany'])
+
 function makeRetryable(prop: string | symbol, method?: string | symbol) {
   return async (...args: unknown[]): Promise<unknown> => {
     for (let attempt = 1; ; attempt++) {
@@ -178,10 +210,16 @@ export const db: PrismaClient = new Proxy({} as PrismaClient, {
       // Prisma model delegate (db.room, db.booking, db.siteSetting, ...) —
       // hand back a proxy whose function members get the same retry
       // treatment; non-function members pass through untouched.
+      // auditLog writes get the NON-FATAL treatment instead (see above) —
+      // audit-log failures must never 500 the operation being audited.
+      // Reads (findMany/findFirst/count) keep normal retry semantics.
       return new Proxy(value as object, {
         get(t, m) {
           const v = Reflect.get(t, m, t)
           if (typeof v !== 'function') return v
+          if (NON_FATAL_MODELS.has(String(prop)) && NON_FATAL_WRITE_METHODS.has(String(m))) {
+            return makeNonFatal(prop, m)
+          }
           return makeRetryable(prop, m)
         },
       })

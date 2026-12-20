@@ -16,6 +16,7 @@ import { db } from "@/lib/db";
 import { verifyAdmin } from "@/lib/admin-auth";
 import { SEO_PAGES, dynamicSeoPage, EXPERIENCE_SLUGS, type SeoPageDef } from "@/lib/seo-pages";
 import { getAllSeoMeta, getSchemaToggles, getGlobalSeo, setSchemaToggle, SCHEMA_TOGGLE_KEYS } from "@/lib/seo-manager";
+import { errReason } from "@/lib/admin-schema-ensure";
 
 export const dynamic = "force-dynamic";
 
@@ -207,7 +208,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unknown action" }, { status: 400 });
   } catch (e) {
     console.error("[/api/admin/seo POST]", e);
-    return NextResponse.json({ error: "Save failed" }, { status: 500 });
+    return NextResponse.json({ error: `Save failed: ${errReason(e)}` }, { status: 500 });
   }
 }
 

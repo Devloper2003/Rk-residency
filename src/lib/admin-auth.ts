@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { db } from "@/lib/db";
+import { ensureAdminSchema } from "@/lib/admin-schema-ensure";
 
 const SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || "rk-residency-change-in-prod";
 
@@ -7,6 +8,11 @@ const SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || "rk-residency-change-
  * Verify the admin session token (HMAC-signed).
  * Reads `rk_admin_session` cookie OR `Authorization: Bearer <token>` header.
  * Returns the admin user or null.
+ *
+ * Also the self-heal chokepoint: EVERY /api/admin/* route calls verifyAdmin
+ * first, so the once-per-isolate schema check runs before any read or write
+ * can hit a drifted/missing table (missing SeoMeta/AuditLog tables used to
+ * turn every admin save into a bare "Save failed" — see admin-schema-ensure.ts).
  */
 export async function verifyAdmin(req: Request): Promise<{
   id: string;
@@ -15,6 +21,7 @@ export async function verifyAdmin(req: Request): Promise<{
   role: string;
 } | null> {
   try {
+    await ensureAdminSchema(); // never throws — internal catches only
     let token: string | undefined;
     const cookie = req.headers.get("cookie") || "";
     const match = cookie.match(/rk_admin_session=([^;]+)/);

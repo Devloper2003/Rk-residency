@@ -16,6 +16,7 @@ import {
   serializePageSets,
 } from "@/lib/seo-keywords";
 import { getSeoKeywords } from "@/lib/seo-keywords.server";
+import { errReason } from "@/lib/admin-schema-ensure";
 
 export const dynamic = "force-dynamic";
 
@@ -299,7 +300,7 @@ export async function GET(req: Request) {
     }
   } catch (e) {
     console.error("[/api/admin/all GET]", action, e);
-    return NextResponse.json({ error: "Failed" }, { status: 500 });
+    return NextResponse.json({ error: `Failed: ${errReason(e)}` }, { status: 500 });
   }
 }
 
@@ -543,6 +544,6 @@ export async function PATCH(req: Request) {
     }
   } catch (e) {
     console.error("[/api/admin/all PATCH]", e);
-    return NextResponse.json({ error: "Failed" }, { status: 500 });
+    return NextResponse.json({ error: `Failed: ${errReason(e)}` }, { status: 500 });
   }
 }

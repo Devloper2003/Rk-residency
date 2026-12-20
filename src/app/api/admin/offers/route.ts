@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { verifyAdmin } from "@/lib/admin-auth";
 import { z } from "zod";
+import { errReason } from "@/lib/admin-schema-ensure";
 
 export const dynamic = "force-dynamic";
 
@@ -52,7 +53,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, offer });
   } catch (e) {
     console.error("[/api/admin/offers POST] error:", e);
-    return NextResponse.json({ error: "Create failed" }, { status: 500 });
+    return NextResponse.json({ error: `Create failed: ${errReason(e)}` }, { status: 500 });
   }
 }
 
@@ -84,7 +85,7 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ ok: true, offer });
   } catch (e) {
     console.error("[/api/admin/offers PATCH] error:", e);
-    return NextResponse.json({ error: "Update failed" }, { status: 500 });
+    return NextResponse.json({ error: `Update failed: ${errReason(e)}` }, { status: 500 });
   }
 }
 
@@ -104,6 +105,6 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ ok: true });
   } catch (e) {
     console.error("[/api/admin/offers DELETE] error:", e);
-    return NextResponse.json({ error: "Delete failed" }, { status: 500 });
+    return NextResponse.json({ error: `Delete failed: ${errReason(e)}` }, { status: 500 });
   }
 }

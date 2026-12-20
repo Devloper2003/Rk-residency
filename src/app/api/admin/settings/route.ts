@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { verifyAdmin } from "@/lib/admin-auth";
+import { errReason } from "@/lib/admin-schema-ensure";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +47,6 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ ok: true, setting });
   } catch (e) {
     console.error("[/api/admin/settings PATCH]", e);
-    return NextResponse.json({ error: "Update failed" }, { status: 500 });
+    return NextResponse.json({ error: `Update failed: ${errReason(e)}` }, { status: 500 });
   }
 }

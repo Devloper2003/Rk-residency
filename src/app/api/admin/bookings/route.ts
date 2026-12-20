@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { verifyAdmin } from "@/lib/admin-auth";
 import { payableNow } from "@/lib/payment-modes";
 import { z } from "zod";
+import { errReason } from "@/lib/admin-schema-ensure";
 
 export const dynamic = "force-dynamic";
 
@@ -150,6 +151,6 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ ok: true, booking: updated });
   } catch (e) {
     console.error("[/api/admin/bookings PATCH] error:", e);
-    return NextResponse.json({ error: "Update failed" }, { status: 500 });
+    return NextResponse.json({ error: `Update failed: ${errReason(e)}` }, { status: 500 });
   }
 }
