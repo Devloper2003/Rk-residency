@@ -14,6 +14,14 @@
  *   - redirect chains / loops in RedirectRule
  *
  * GET → { generatedAt, summary, issues[] } (severity: error | warning | info)
+ *
+ * DEGRADE-INDEPENDENTLY (same philosophy as /api/admin/seo, commit 7c1cb93):
+ * the audit runs ~16 DB queries — the most of any admin endpoint — so a single
+ * transient Neon/transport failure (or a missing table on an unmigrated DB)
+ * used to 500 the WHOLE audit and the owner just saw a bare "Audit failed"
+ * toast. Now every DB-reading step is wrapped separately: a failed step is
+ * reported as a warning issue naming the step and the real error, and the
+ * rest of the audit still completes.
  */
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
@@ -36,13 +44,34 @@ type Issue = {
   message: string;
 };
 
-/** Collect every manageable page def (same as /api/admin/seo GET). */
-async function collectPages(): Promise<SeoPageDef[]> {
+const shortReason = (e: unknown): string => {
+  const msg = e instanceof Error ? e.message : String(e);
+  return msg.replace(/\s+/g, " ").trim().slice(0, 140) || "unknown error";
+};
+
+/** Run one DB-reading audit step; on failure record a degraded-issue, don't 500. */
+async function safeStep(label: string, run: () => Promise<void>, issues: Issue[]): Promise<void> {
+  try {
+    await run();
+  } catch (e) {
+    console.error(`[/api/admin/seo/audit] ${label} check failed (degraded):`, e);
+    issues.push({
+      severity: "warning",
+      category: "Audit",
+      message: `"${label}" check could not run this time — the rest of the audit is still valid. Reason: ${shortReason(e)}`,
+    });
+  }
+}
+
+/** Collect every manageable page def (same as /api/admin/seo GET).
+ *  Each live group degrades independently — a rooms blip must not hide
+ *  the blog/offer/location pages from the audit. */
+async function collectPages(issues: Issue[]): Promise<SeoPageDef[]> {
   const [rooms, posts, offers, locationRows] = await Promise.all([
-    db.room.findMany({ select: { slug: true, name: true, description: true, imageUrls: true } }),
-    db.blogPost.findMany({ where: publicPostWhere(), select: { slug: true, title: true, excerpt: true, imageUrl: true } }),
-    db.offer.findMany({ where: { validUntil: { gte: new Date() } }, select: { slug: true, title: true, tagline: true, description: true, imageUrl: true } }),
-    db.seoMeta.findMany({ where: { pageKey: { startsWith: "location:" } }, select: { pageKey: true } }),
+    db.room.findMany({ select: { slug: true, name: true, description: true, imageUrls: true } }).catch((e) => { issues.push({ severity: "warning", category: "Audit", message: `Rooms could not be audited this time. Reason: ${shortReason(e)}` }); return []; }),
+    db.blogPost.findMany({ where: publicPostWhere(), select: { slug: true, title: true, excerpt: true, imageUrl: true } }).catch((e) => { issues.push({ severity: "warning", category: "Audit", message: `Blog posts could not be audited this time. Reason: ${shortReason(e)}` }); return []; }),
+    db.offer.findMany({ where: { validUntil: { gte: new Date() } }, select: { slug: true, title: true, tagline: true, description: true, imageUrl: true } }).catch((e) => { issues.push({ severity: "warning", category: "Audit", message: `Offers could not be audited this time. Reason: ${shortReason(e)}` }); return []; }),
+    db.seoMeta.findMany({ where: { pageKey: { startsWith: "location:" } }, select: { pageKey: true } }).catch((e) => { issues.push({ severity: "warning", category: "Audit", message: `Location pages could not be audited this time. Reason: ${shortReason(e)}` }); return []; }),
   ]);
   return [
     ...SEO_PAGES,
@@ -100,7 +129,11 @@ export async function GET(req: Request) {
 
   try {
     const issues: Issue[] = [];
-    const [pages, seoRows, toggles] = await Promise.all([collectPages(), getAllSeoMeta(), getSchemaToggles()]);
+    const [pages, seoRows, toggles] = await Promise.all([
+      collectPages(issues),
+      getAllSeoMeta(),
+      getSchemaToggles(),
+    ]);
 
     // ---------- 1. Titles & descriptions ----------
     const titleCount = new Map<string, string[]>();
@@ -143,24 +176,26 @@ export async function GET(req: Request) {
     }
 
     // ---------- 3. Image alt text ----------
-    const [missingAltAssets, postsMissingCoverAlt] = await Promise.all([
-      db.mediaAsset.count({ where: { OR: [{ alt: null }, { alt: "" }] } }),
-      db.blogPost.count({ where: { OR: [{ coverAlt: null }, { coverAlt: "" }] } }),
-    ]);
-    if (missingAltAssets > 0) {
-      issues.push({ severity: "warning", category: "Image Alt", message: `${missingAltAssets} media-library file(s) have no alt text — fix in Admin → Media Library` });
-    }
-    if (postsMissingCoverAlt > 0) {
-      issues.push({ severity: "warning", category: "Image Alt", message: `${postsMissingCoverAlt} blog post(s) missing cover image alt text (coverAlt)` });
-    }
-    for (const def of pages) {
-      const meta = seoRows.get(def.pageKey);
-      const alt = (meta?.imageAltText || "").trim();
-      const ogImage = (meta?.ogImage || "").trim() || def.defaultImage;
-      if (ogImage && !alt) {
-        issues.push({ severity: "info", category: "Image Alt", pageKey: def.pageKey, path: def.path, message: `OG image set but no image alt text — add one for accessibility + image SEO` });
+    await safeStep("Image alt", async () => {
+      const [missingAltAssets, postsMissingCoverAlt] = await Promise.all([
+        db.mediaAsset.count({ where: { OR: [{ alt: null }, { alt: "" }] } }),
+        db.blogPost.count({ where: { OR: [{ coverAlt: null }, { coverAlt: "" }] } }),
+      ]);
+      if (missingAltAssets > 0) {
+        issues.push({ severity: "warning", category: "Image Alt", message: `${missingAltAssets} media-library file(s) have no alt text — fix in Admin → Media Library` });
       }
-    }
+      if (postsMissingCoverAlt > 0) {
+        issues.push({ severity: "warning", category: "Image Alt", message: `${postsMissingCoverAlt} blog post(s) missing cover image alt text (coverAlt)` });
+      }
+      for (const def of pages) {
+        const meta = seoRows.get(def.pageKey);
+        const alt = (meta?.imageAltText || "").trim();
+        const ogImage = (meta?.ogImage || "").trim() || def.defaultImage;
+        if (ogImage && !alt) {
+          issues.push({ severity: "info", category: "Image Alt", pageKey: def.pageKey, path: def.path, message: `OG image set but no image alt text — add one for accessibility + image SEO` });
+        }
+      }
+    }, issues);
 
     // ---------- 4. Canonicals ----------
     for (const def of pages) {
@@ -209,40 +244,44 @@ export async function GET(req: Request) {
     }
 
     // ---------- 7. Broken internal links ----------
-    const known = await knownInternalPaths();
-    const [contentRows, blogRows] = await Promise.all([
-      db.siteContent.findMany({ select: { key: true, value: true } }),
-      db.blogPost.findMany({ where: publicPostWhere(), select: { slug: true, body: true } }),
-    ]);
-    const hrefRe = /(?:href|to)=["'](\/[^"'#\s]*)["']/g;
-    const checked = new Set<string>();
-    for (const row of [...contentRows.map((r) => r.value), ...blogRows.map((r) => r.body)]) {
-      let m: RegExpExecArray | null;
-      hrefRe.lastIndex = 0;
-      while ((m = hrefRe.exec(row || ""))) {
-        const link = m[1];
-        if (checked.has(link)) continue;
-        checked.add(link);
-        if (link.startsWith("/api/") || link.startsWith("/admin")) continue;
-        const clean = link.replace(/\/+$/, "") || "/";
-        if (!known.has(clean) && !known.has(link)) {
-          issues.push({ severity: "warning", category: "Broken Link", path: link, message: `Internal link "${link}" does not resolve to a known page/upload/redirect — 404 risk` });
+    await safeStep("Broken internal links", async () => {
+      const known = await knownInternalPaths();
+      const [contentRows, blogRows] = await Promise.all([
+        db.siteContent.findMany({ select: { key: true, value: true } }),
+        db.blogPost.findMany({ where: publicPostWhere(), select: { slug: true, body: true } }),
+      ]);
+      const hrefRe = /(?:href|to)=["'](\/[^"'#\s]*)["']/g;
+      const checked = new Set<string>();
+      for (const row of [...contentRows.map((r) => r.value), ...blogRows.map((r) => r.body)]) {
+        let m: RegExpExecArray | null;
+        hrefRe.lastIndex = 0;
+        while ((m = hrefRe.exec(row || ""))) {
+          const link = m[1];
+          if (checked.has(link)) continue;
+          checked.add(link);
+          if (link.startsWith("/api/") || link.startsWith("/admin")) continue;
+          const clean = link.replace(/\/+$/, "") || "/";
+          if (!known.has(clean) && !known.has(link)) {
+            issues.push({ severity: "warning", category: "Broken Link", path: link, message: `Internal link "${link}" does not resolve to a known page/upload/redirect — 404 risk` });
+          }
         }
       }
-    }
+    }, issues);
 
     // ---------- 8. Redirect health ----------
-    const rules = await db.redirectRule.findMany({ where: { isActive: true } });
-    const sources = new Set(rules.map((r) => r.sourcePath));
-    for (const rule of rules) {
-      const target = rule.targetPath.startsWith("http") ? (() => { try { return new URL(rule.targetPath).pathname; } catch { return rule.targetPath; } })() : rule.targetPath;
-      const cleanTarget = target.replace(/\/+$/, "") || "/";
-      if (cleanTarget === rule.sourcePath) {
-        issues.push({ severity: "error", category: "Redirects", path: rule.sourcePath, message: `Redirect loop: ${rule.sourcePath} → itself` });
-      } else if (sources.has(cleanTarget)) {
-        issues.push({ severity: "warning", category: "Redirects", path: rule.sourcePath, message: `Redirect chain: ${rule.sourcePath} → ${cleanTarget} is itself a redirect source (fix the chain)` });
+    await safeStep("Redirect health", async () => {
+      const rules = await db.redirectRule.findMany({ where: { isActive: true } });
+      const sources = new Set(rules.map((r) => r.sourcePath));
+      for (const rule of rules) {
+        const target = rule.targetPath.startsWith("http") ? (() => { try { return new URL(rule.targetPath).pathname; } catch { return rule.targetPath; } })() : rule.targetPath;
+        const cleanTarget = target.replace(/\/+$/, "") || "/";
+        if (cleanTarget === rule.sourcePath) {
+          issues.push({ severity: "error", category: "Redirects", path: rule.sourcePath, message: `Redirect loop: ${rule.sourcePath} → itself` });
+        } else if (sources.has(cleanTarget)) {
+          issues.push({ severity: "warning", category: "Redirects", path: rule.sourcePath, message: `Redirect chain: ${rule.sourcePath} → ${cleanTarget} is itself a redirect source (fix the chain)` });
+        }
       }
-    }
+    }, issues);
 
     // ---------- 9. Editorial: focus keywords ----------
     let noFocusKeyword = 0;
@@ -264,6 +303,8 @@ export async function GET(req: Request) {
     return NextResponse.json({ generatedAt: new Date().toISOString(), summary, issues });
   } catch (e) {
     console.error("[/api/admin/seo/audit GET]", e);
-    return NextResponse.json({ error: "Audit failed" }, { status: 500 });
+    // Surface the REAL reason to the admin UI (the toast shows data.error)
+    // instead of a bare "Audit failed" that gives the owner nothing to act on.
+    return NextResponse.json({ error: `Audit failed: ${shortReason(e)}` }, { status: 500 });
   }
 }
